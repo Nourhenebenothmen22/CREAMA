@@ -5,6 +5,7 @@ import { COFFEE_COLLECTION } from '@/data/coffeeCatalog';
 import { CoffeeCategory, CoffeeItem } from '@/types/coffee';
 import CoffeeCard from './CoffeeCard';
 import CoffeeDetailModal from './CoffeeDetailModal';
+import CremaAromaCanvas from './CremaAromaCanvas';
 import { Sparkles, Info } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 
@@ -30,11 +31,12 @@ export default function CoffeeCollection() {
       id="collection"
       className="relative min-h-screen w-full bg-espresso text-milk-foam py-28 px-6 md:px-12 lg:px-20 border-t border-roasted-coffee/30"
     >
-      {/* Background Ambience */}
+      {/* Background Ambience & Rising Crema Aroma Particles */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 right-10 w-[600px] h-[600px] bg-roasted-coffee/15 blur-[180px] rounded-full" />
         <div className="absolute bottom-20 left-10 w-[500px] h-[500px] bg-golden-caramel/10 blur-[150px] rounded-full" />
       </div>
+      <CremaAromaCanvas />
 
       <div className="relative z-20 max-w-7xl mx-auto">
         {/* Section Header */}
