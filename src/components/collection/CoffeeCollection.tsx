@@ -5,7 +5,6 @@ import { COFFEE_COLLECTION } from '@/data/coffeeCatalog';
 import { CoffeeCategory, CoffeeItem } from '@/types/coffee';
 import CoffeeCard from './CoffeeCard';
 import CoffeeDetailModal from './CoffeeDetailModal';
-import { Info } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 
 export default function CoffeeCollection() {
@@ -51,14 +50,6 @@ export default function CoffeeCollection() {
             <p className="mt-3 text-warm-crema/80 font-light max-w-xl text-sm sm:text-base">
               Twelve bespoke interpretations of coffee craftsmanship. Select any cup to inspect origin notes, brewing parameters, and preparation stages.
             </p>
-          </div>
-
-          {/* Pricing Disclaimer Pill */}
-          <div className="flex items-center gap-2.5 rounded-2xl border border-burnt-caramel/40 bg-chocolate/50 p-4 max-w-sm font-mono text-xs text-warm-crema/80 backdrop-blur-sm">
-            <Info className="h-5 w-5 text-golden-caramel flex-shrink-0" />
-            <span>
-              Prices presented in <strong>TND</strong> are illustrative demo values configured in the central catalog.
-            </span>
           </div>
         </div>
 
