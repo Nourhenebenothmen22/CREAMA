@@ -73,22 +73,15 @@ export default function Hero() {
 
       {/* Main Editorial Hero Content */}
       <div className="relative z-20 max-w-4xl my-auto py-12 lg:py-16">
-        <motion.button
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          onClick={() => {
-            try {
-              sessionStorage.removeItem('crema_cinematic_intro_seen');
-            } catch {}
-            window.dispatchEvent(new CustomEvent('replay-crema-intro'));
-          }}
-          title="Rejouer l'introduction cinématique"
-          className="inline-flex items-center gap-2 rounded-full border border-golden-caramel/30 bg-chocolate/40 hover:bg-chocolate/70 hover:border-golden-caramel px-3.5 py-1 text-xs font-mono tracking-widest text-golden-caramel backdrop-blur-md mb-8 transition-all group"
+          className="inline-flex items-center gap-2 rounded-full border border-golden-caramel/30 bg-chocolate/40 px-3.5 py-1 text-xs font-mono tracking-widest text-golden-caramel backdrop-blur-md mb-8"
         >
-          <Sparkles className="h-3 w-3 group-hover:rotate-12 transition-transform" />
+          <Sparkles className="h-3 w-3" />
           <span>EVERY DROP TELLS A STORY</span>
-        </motion.button>
+        </motion.div>
 
         {/* Main Headline */}
         <motion.h1
