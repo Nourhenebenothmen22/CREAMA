@@ -36,23 +36,24 @@ export default function AssetProtectionProvider({
       }
     };
 
-    // 2. Targeted Context Menu Filter:
-    // Only intercepts right-clicks directly on images, videos, and visual canvases.
-    // Preserves standard right-click functionality on text, links, and regular buttons.
+    // 2. Centralized Context Menu Deterrence:
+    // Disables the browser's default right-click context menu across the landing page
+    // (images, videos, decorative elements, cards, backgrounds, and visual assets).
+    // Specifically preserves form inputs and text areas so text editing remains accessible.
     const handleContextMenu = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      const isVisualAsset =
-        target.tagName === 'IMG' ||
-        target.tagName === 'CANVAS' ||
-        target.tagName === 'VIDEO' ||
-        target.closest('[data-protected-asset="true"]') ||
-        target.closest('.visual-shield-container');
+      // Do not interfere with form inputs, text areas, or editable elements
+      const isInput =
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable ||
+        Boolean(target.closest('input, textarea, [contenteditable="true"]'));
 
-      if (isVisualAsset) {
+      if (!isInput) {
+        // Prevent default context menu across the entire page
         e.preventDefault();
-        // Trigger subtle, non-intrusive visual watermark indicator
         triggerSubtleNotice();
       }
     };
