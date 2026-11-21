@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
@@ -11,6 +12,7 @@ interface ConnoisseurReview {
   institution: string;
   city: string;
   initials: string;
+  image: string;
   rating: number;
   score: string;
   curatedLot: string;
@@ -26,6 +28,7 @@ const CONNOISSEURS: ConnoisseurReview[] = [
     institution: 'Zürich Specialty Coffee Lab',
     city: 'Zürich • Switzerland',
     initials: 'ASC',
+    image: '/images/critics/aurelien.jpg',
     rating: 5,
     score: '98.2 SCA PTS',
     curatedLot: 'Yirgacheffe Natural Heirloom #4',
@@ -40,6 +43,7 @@ const CONNOISSEURS: ConnoisseurReview[] = [
     institution: 'Le Figaro & Michelin Guide Inspectorate',
     city: 'Paris • France',
     initials: 'HR',
+    image: '/images/critics/helene.jpg',
     rating: 5,
     score: '99.0 CRITIC PTS',
     curatedLot: 'Huila Washed Geisha Reserve',
@@ -54,6 +58,7 @@ const CONNOISSEURS: ConnoisseurReview[] = [
     institution: 'Kyoto Botanical Coffee Reserve',
     city: 'Kyoto • Japan',
     initials: 'KT',
+    image: '/images/critics/kenji.jpg',
     rating: 5,
     score: '97.8 KYOTO PTS',
     curatedLot: 'Tarrazú Honey Caturra Micro-Lot',
@@ -244,17 +249,24 @@ export default function BrewLab() {
                   </p>
                 </div>
 
-                {/* Connoisseur Attribution & Monogram Badge */}
+                {/* Connoisseur Attribution & Portrait Photo */}
                 <div className="pt-6 border-t border-roasted-coffee/40 flex items-center gap-4">
-                  {/* Initials Badge */}
+                  {/* Portrait Avatar Image with Golden Ring */}
                   <div
-                    className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border font-serif text-xs font-semibold tracking-wider transition-colors ${
+                    className={`relative flex h-14 w-14 flex-shrink-0 rounded-full border-2 overflow-hidden shadow-lg transition-all ${
                       isActive
-                        ? 'border-golden-caramel bg-chocolate text-golden-caramel shadow-[0_0_15px_rgba(204,151,94,0.35)]'
-                        : 'border-roasted-coffee/60 bg-espresso/60 text-warm-crema/70'
+                        ? 'border-golden-caramel shadow-[0_0_15px_rgba(204,151,94,0.45)] scale-105'
+                        : 'border-roasted-coffee/70 opacity-80'
                     }`}
                   >
-                    {connoisseur.initials}
+                    <Image
+                      src={connoisseur.image}
+                      alt={connoisseur.name}
+                      fill
+                      draggable={false}
+                      sizes="56px"
+                      className="object-cover object-center pointer-events-none select-none"
+                    />
                   </div>
 
                   <div className="overflow-hidden">
