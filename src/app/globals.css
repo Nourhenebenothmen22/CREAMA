@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --espresso: #250F0C;
+  --chocolate: #491C12;
+  --roasted-coffee: #662C18;
+  --coffee-brown: #914B25;
+  --burnt-caramel: #B16E3B;
+  --golden-caramel: #CC975E;
+  --warm-crema: #DFBB87;
+  --milk-foam: #EEDDB7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--espresso);
+    color: var(--milk-foam);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    background-color: var(--espresso);
+    color: var(--milk-foam);
+    overflow-x: hidden;
+    selection-background-color: var(--golden-caramel);
+    selection-color: var(--espresso);
+  }
+
+  ::selection {
+    background-color: #CC975E;
+    color: #250F0C;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #1A0A08;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #662C18;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #CC975E;
+  }
+}
+
+/* Reduced motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
