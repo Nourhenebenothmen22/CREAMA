@@ -33,7 +33,6 @@ export default function CinematicIntro() {
   const gleamRef = useRef<HTMLDivElement | null>(null);
   const steamRef = useRef<HTMLDivElement | null>(null);
   const exitCurtainRef = useRef<HTMLDivElement | null>(null);
-  const bottomImpactRef = useRef<HTMLDivElement | null>(null);
 
   // Particle simulation state (drifting thermal embers trailing the drop)
   const particlesRef = useRef<Particle[]>([]);
@@ -275,8 +274,9 @@ export default function CinematicIntro() {
     timelineRef.current = tl;
 
     // =========================================================================
-    // 1. TOP-TO-BOTTOM CONTINUOUS DROPLET TRAJECTORY (0.0s – 2.0s)
-    // Starts above viewport, travels down through center, then to bottom baseline
+    // 1. UNBROKEN TOP-TO-BOTTOM DROPLET TRAJECTORY (0.0s – 1.45s)
+    // Starts above viewport, travels continuously through center, exits off bottom.
+    // NO PAUSE. NO STALLING IN ONE PLACE. DIRECT FROM TOP TO BOTTOM.
     // =========================================================================
     tl.add(() => {
       playProceduralSound('drop');
@@ -284,22 +284,22 @@ export default function CinematicIntro() {
 
     // Initial position above viewport
     gsap.set(dropRef.current, {
-      y: -80,
+      y: -90,
       scaleY: 1.35,
       scaleX: 0.8,
       opacity: 0,
     });
 
-    // Descent phase 1: From top to center (0.05s -> 1.0s)
+    // Single continuous downward motion from top to beyond bottom
     tl.to(
       dropRef.current,
       {
-        y: windowH * 0.48,
-        scaleY: 1.2,
-        scaleX: 0.88,
+        y: windowH + 100,
+        scaleY: 1.25,
+        scaleX: 0.85,
         opacity: 1,
-        duration: 0.95,
-        ease: 'power1.in',
+        duration: 1.4,
+        ease: 'power2.in',
         onUpdate: function () {
           const currentY = gsap.getProperty(dropRef.current, 'y') as number;
           emitTrailParticles(cx, currentY);
@@ -309,24 +309,24 @@ export default function CinematicIntro() {
     );
 
     // =========================================================================
-    // 2. AWAKENING OF HORIZONTAL GOLDEN LINE & CREMA (NO CIRCLES) (1.0s – 1.8s)
-    // Droplet crosses center and ignites horizontal hairline & serif letters
+    // 2. AWAKENING OF HORIZONTAL GOLDEN LINE & CREMA (0.65s – 1.35s)
+    // As the droplet crosses the center plane, it ignites the hairline & letters
     // =========================================================================
     tl.add(() => {
       playProceduralSound('ignite');
-    }, 1.0);
+    }, 0.65);
 
-    // Horizontal golden hairline draws outward from center (NOT A CIRCLE)
+    // Horizontal golden hairline draws outward from center (NO CIRCLES)
     tl.fromTo(
       horizontalLineRef.current,
       { scaleX: 0, opacity: 0 },
       {
         scaleX: 1,
         opacity: 0.85,
-        duration: 0.7,
+        duration: 0.6,
         ease: 'power3.out',
       },
-      1.0
+      0.65
     );
 
     // Letters C • R • E • M • A materialize vertically with liquid-to-gold clarity
@@ -335,7 +335,7 @@ export default function CinematicIntro() {
       tl.fromTo(
         validLetters,
         {
-          y: 22,
+          y: 20,
           opacity: 0,
           filter: 'blur(8px) brightness(1.6)',
         },
@@ -343,101 +343,42 @@ export default function CinematicIntro() {
           y: 0,
           opacity: 1,
           filter: 'blur(0px) brightness(1)',
-          duration: 0.75,
-          stagger: 0.07,
+          duration: 0.65,
+          stagger: 0.05,
           ease: 'power3.out',
         },
-        1.05
+        0.7
       );
     }
 
     tl.add(() => {
       playProceduralSound('shimmer');
-    }, 1.35);
+    }, 0.95);
 
     // Tagline appears beneath the horizontal golden hairline
     tl.fromTo(
       taglineRef.current,
-      { opacity: 0, y: 10, letterSpacing: '0.15em' },
+      { opacity: 0, y: 8, letterSpacing: '0.15em' },
       {
         opacity: 0.85,
         y: 0,
         letterSpacing: '0.22em',
-        duration: 0.7,
+        duration: 0.6,
         ease: 'power2.out',
       },
-      1.4
+      0.95
     );
 
     // =========================================================================
-    // 3. CONTINUED DESCENT OF DROPLET TO LOWER BASELINE (1.0s – 2.1s)
-    // The point continues downward from center to bottom
-    // =========================================================================
-    tl.to(
-      dropRef.current,
-      {
-        y: windowH * 0.76,
-        scaleY: 1.1,
-        scaleX: 0.95,
-        duration: 0.9,
-        ease: 'power1.out',
-        onUpdate: function () {
-          const currentY = gsap.getProperty(dropRef.current, 'y') as number;
-          emitTrailParticles(cx, currentY);
-        },
-      },
-      1.0
-    );
-
-    // Droplet hits lower baseline and absorbs softly into amber glow
-    tl.to(
-      dropRef.current,
-      {
-        scaleY: 0.2,
-        scaleX: 1.8,
-        opacity: 0,
-        duration: 0.2,
-        ease: 'power2.out',
-      },
-      1.9
-    );
-
-    tl.add(() => {
-      playProceduralSound('impact');
-    }, 1.95);
-
-    // Subtle horizontal glow flare at bottom baseline
-    tl.fromTo(
-      bottomImpactRef.current,
-      { scaleX: 0.2, opacity: 0 },
-      {
-        scaleX: 1.4,
-        opacity: 0.7,
-        duration: 0.35,
-        ease: 'power2.out',
-      },
-      1.95
-    );
-    tl.to(
-      bottomImpactRef.current,
-      {
-        scaleX: 2.2,
-        opacity: 0,
-        duration: 0.45,
-        ease: 'power2.in',
-      },
-      2.3
-    );
-
-    // =========================================================================
-    // 4. STEAM & HORIZONTAL LIGHT GLEAM (2.1s – 2.9s)
+    // 3. STEAM & SPECULAR LIGHT GLEAM (1.3s – 2.1s)
+    // Droplet has cleanly exited off the bottom. The typography shines.
     // =========================================================================
     // Thermal steam wisp rises gently behind CREMA
     tl.fromTo(
       steamRef.current,
       { opacity: 0, y: 15 },
-      { opacity: 0.4, y: -20, duration: 0.9, ease: 'sine.out' },
-      2.0
+      { opacity: 0.4, y: -20, duration: 0.8, ease: 'sine.out' },
+      1.3
     );
 
     // Specular diagonal light sweep across CREMA
@@ -450,27 +391,27 @@ export default function CinematicIntro() {
         duration: 0.65,
         ease: 'power2.inOut',
       },
-      2.2
+      1.45
     );
 
     // =========================================================================
-    // 5. CINEMATIC CONTINUOUS TRANSITION TO WEBSITE (2.9s – 3.8s)
-    // Total timer regulated to exactly 3.8s
+    // 4. SEAMLESS CINEMATIC TRANSITION TO WEBSITE (2.3s – 3.2s)
+    // Total timer regulated to exactly 3.2 seconds
     // =========================================================================
     tl.add(() => {
       playProceduralSound('transition');
-    }, 2.9);
+    }, 2.3);
 
-    // Horizontal golden hairline gently expands and fades into hero
+    // Horizontal golden hairline gently expands and dissolves into hero
     tl.to(
       horizontalLineRef.current,
       {
         scaleX: 2.5,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.65,
         ease: 'power2.inOut',
       },
-      2.9
+      2.3
     );
 
     // Logo & tagline gracefully lift and blur slightly
@@ -480,10 +421,10 @@ export default function CinematicIntro() {
         opacity: 0,
         y: -14,
         filter: 'blur(5px)',
-        duration: 0.65,
+        duration: 0.6,
         ease: 'power2.in',
       },
-      3.0
+      2.4
     );
 
     // Dark curtain dissolves seamlessly into the CREMA hero section
@@ -491,10 +432,10 @@ export default function CinematicIntro() {
       exitCurtainRef.current,
       {
         opacity: 0,
-        duration: 0.8,
+        duration: 0.75,
         ease: 'power2.inOut',
       },
-      3.0
+      2.45
     );
 
     return () => {
@@ -559,13 +500,6 @@ export default function CinematicIntro() {
           <ellipse cx="9" cy="22" rx="3.5" ry="5.5" fill="url(#streamSheen)" />
         </svg>
       </div>
-
-      {/* 4. Bottom Baseline Impact Absorption Flare */}
-      <div
-        ref={bottomImpactRef}
-        style={{ top: '76%' }}
-        className="absolute left-1/2 -translate-x-1/2 w-44 h-1.5 rounded-full bg-gradient-to-r from-transparent via-[#DFBB87] to-transparent blur-[3px] opacity-0 pointer-events-none z-20"
-      />
 
       {/* Top Bar: Minimalist Roastery Header & Controls */}
       <div className="relative z-40 w-full max-w-6xl mx-auto px-6 pt-7 sm:pt-10 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.25em] uppercase text-golden-caramel/70 pointer-events-auto">
