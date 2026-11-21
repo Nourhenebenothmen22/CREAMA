@@ -319,7 +319,7 @@ export default function BrewLab() {
           </div>
 
           {/* 5 Chronological Stages mapped vertically */}
-          <div className="flex flex-col gap-24 sm:gap-32 lg:gap-40">
+          <div className="flex flex-col gap-20 sm:gap-28 lg:gap-36">
             {VERTICAL_STAGES.map((stage, idx) => {
               const isEven = idx % 2 === 0;
 
@@ -328,12 +328,12 @@ export default function BrewLab() {
                   key={stage.id}
                   initial={{ opacity: 0, y: 50 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false, amount: 0.25 }}
+                  viewport={{ once: false, amount: 0.2 }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
+                  className="relative w-full"
                 >
                   {/* Glowing Spinal Node Marker in the Center */}
-                  <div className="absolute left-4 sm:left-6 lg:left-1/2 -translate-x-1/2 -top-5 sm:-top-6 z-30 flex items-center justify-center">
+                  <div className="absolute left-6 lg:left-1/2 -translate-x-1/2 -top-5 sm:-top-6 z-30 flex items-center justify-center">
                     <motion.div
                       whileHover={{ scale: 1.2 }}
                       className="relative flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-espresso border-2 border-golden-caramel text-golden-caramel shadow-[0_0_25px_rgba(204,151,94,0.4)]"
@@ -346,30 +346,8 @@ export default function BrewLab() {
                     </motion.div>
                   </div>
 
-                  {/* Desktop Layout: Alternating Left and Right Column for Luxury Editorial Rhythm */}
-                  {/* Mobile Layout: Consistent Text first (order-1), then Macro Visual (order-2) */}
-
-                  {/* BLOCK 1: Editorial Text, Dynamic Thermal Curve & Anatomical Stratification */}
-                  <div
-                    className={`order-1 pl-12 sm:pl-16 lg:pl-0 lg:col-span-6 ${
-                      isEven
-                        ? 'lg:order-1 lg:pr-8'
-                        : 'lg:order-2 lg:pl-8'
-                    }`}
-                  >
-                    <EditorialCard stage={stage} isEven={isEven} />
-                  </div>
-
-                  {/* BLOCK 2: Macro Visual Window with Barista Badges & Telemetry */}
-                  <div
-                    className={`order-2 pl-12 sm:pl-16 lg:pl-0 lg:col-span-6 ${
-                      isEven
-                        ? 'lg:order-2 lg:pl-8'
-                        : 'lg:order-1 lg:pr-8'
-                    }`}
-                  >
-                    <MacroVisualCard stage={stage} />
-                  </div>
+                  {/* Unified Master Container: Text and Photographic Visual at the exact same level */}
+                  <UnifiedStageCard stage={stage} isEven={isEven} />
                 </motion.div>
               );
             })}
@@ -406,203 +384,242 @@ export default function BrewLab() {
 }
 
 // ----------------------------------------------------------------------
-// SUB-COMPONENT: Editorial Card (Text + Animated Temperature Curve + Liquid Anatomy)
+// SUB-COMPONENT: Unified Stage Card (Text, Telemetry & Photographic Visual at the SAME level)
 // ----------------------------------------------------------------------
-function EditorialCard({ stage, isEven }: { stage: StageData; isEven: boolean }) {
+function UnifiedStageCard({ stage, isEven }: { stage: StageData; isEven: boolean }) {
   const currentPoint = CURVE_POINTS[stage.curveActiveIndex];
 
   return (
-    <div className="rounded-3xl border border-golden-caramel/30 bg-chocolate/40 p-6 sm:p-8 backdrop-blur-xl shadow-[0_20px_45px_rgba(0,0,0,0.7)] transition-all hover:border-golden-caramel/50 text-left">
-      {/* Eyebrow & Stage Number Tag */}
-      <div className="flex items-center gap-3 mb-3">
-        <span className="font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel">
-          STAGE {stage.stageNumber} • {stage.thermalZone}
-        </span>
-      </div>
+    <div className="relative rounded-3xl border border-golden-caramel/35 bg-gradient-to-b from-[#2e140f]/90 via-espresso/95 to-[#1f0b09]/95 p-6 sm:p-8 lg:p-10 backdrop-blur-2xl shadow-[0_25px_60px_-10px_rgba(0,0,0,0.85)] hover:border-golden-caramel/55 transition-all duration-500 overflow-hidden text-left">
+      {/* Background ambient warm highlights */}
+      <div className="absolute -top-24 -right-24 w-80 h-80 bg-golden-caramel/10 blur-[100px] rounded-full pointer-events-none" />
+      <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-roasted-coffee/20 blur-[100px] rounded-full pointer-events-none" />
 
-      <span className="block font-mono text-xs uppercase tracking-[0.18em] text-warm-crema/75 mb-1">
-        {stage.subtitle}
-      </span>
-
-      <h3 className="font-serif text-3xl sm:text-4xl text-milk-foam font-normal mb-4">
-        {stage.title}
-      </h3>
-
-      <p className="text-warm-crema/90 text-sm sm:text-base leading-relaxed font-light mb-6">
-        {stage.description}
-      </p>
-
-      {/* 1. Animated Temperature Curve Graph Widget */}
-      <div className="rounded-2xl border border-roasted-coffee/70 bg-espresso/80 p-4 mb-5 text-left backdrop-blur-md">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5 font-mono text-xs text-golden-caramel uppercase tracking-wider">
-            <Thermometer className="h-3.5 w-3.5 text-golden-caramel" />
-            <span>Thermal Curve</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 font-mono text-xs text-milk-foam bg-chocolate/80 border border-golden-caramel/40 px-2.5 py-0.5 rounded-full">
-            <Flame className="h-3 w-3 text-golden-caramel" />
-            <span className="font-bold">{stage.temperatureC}°C</span>
-            <span className="text-warm-crema/60 text-[10px]">({stage.temperatureF}°F)</span>
-          </div>
-        </div>
-
-        {/* Dynamic Mini SVG Temperature Curve */}
-        <div className="relative w-full h-24">
-          <svg viewBox="0 0 340 130" fill="none" className="w-full h-full overflow-visible">
-            <defs>
-              <linearGradient id={`grad-${stage.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#662C18" />
-                <stop offset="35%" stopColor="#CC975E" />
-                <stop offset="70%" stopColor="#DFBB87" />
-                <stop offset="100%" stopColor="#B16E3B" />
-              </linearGradient>
-            </defs>
-
-            {/* Reference dashed lines */}
-            <line x1="15" y1="22" x2="325" y2="22" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
-            <text x="330" y="25" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">95°C</text>
-
-            <line x1="15" y1="62" x2="325" y2="62" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
-            <text x="330" y="65" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">65°C</text>
-
-            <line x1="15" y1="110" x2="325" y2="110" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
-            <text x="330" y="113" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">20°C</text>
-
-            {/* Full Process Bezier Spline */}
-            <path
-              d="M 30 110 C 65 110, 80 22, 105 22 C 145 22, 160 62, 180 62 C 220 62, 235 60, 255 60 C 285 60, 295 68, 310 68"
-              stroke={`url(#grad-${stage.id})`}
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-
-            {/* Passive Points */}
-            {CURVE_POINTS.map((pt, pIdx) => (
-              <circle
-                key={pIdx}
-                cx={pt.x}
-                cy={pt.y}
-                r="3.5"
-                fill={pIdx <= stage.curveActiveIndex ? '#DFBB87' : '#491C12'}
-                stroke="#CC975E"
-                strokeWidth="1.2"
-              />
-            ))}
-
-            {/* Glowing Active Marker on the Curve */}
-            <g transform={`translate(${currentPoint.x}, ${currentPoint.y})`}>
-              <circle r="10" fill="#CC975E" fillOpacity="0.3" className="animate-ping" />
-              <circle r="5" fill="#EEDDB7" stroke="#250F0C" strokeWidth="2" />
-            </g>
-          </svg>
-        </div>
-      </div>
-
-      {/* 2. Anatomical Stratification Layers Cutaway */}
-      <div className="rounded-2xl border border-roasted-coffee/60 bg-espresso/80 p-4 text-left backdrop-blur-md">
-        <div className="flex items-center justify-between mb-2.5 font-mono text-[11px] text-golden-caramel uppercase tracking-wider">
-          <span className="flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5" />
-            <span>{stage.anatomyTitle}</span>
+      {/* Top Meta Bar: Stage, Thermal Zone, Calibration & Status Badge */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b border-roasted-coffee/60">
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-golden-caramel">
+            <span className="h-2 w-2 rounded-full bg-golden-caramel animate-ping" />
+            STAGE {stage.stageNumber} • {stage.thermalZone}
           </span>
-          <span className="text-warm-crema/60">{stage.statusBadge}</span>
         </div>
 
-        {/* Multi-Layer Stratum Bar */}
-        <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-espresso border border-roasted-coffee/70 flex p-0.5 mb-2.5">
-          {stage.anatomyLayers.map((layer) => (
-            <div
-              key={layer.name}
-              style={{
-                width: `${layer.percentage}%`,
-                backgroundColor: layer.color,
-              }}
-              className="h-full rounded-xs transition-all duration-500"
-              title={`${layer.name}: ${layer.percentage}%`}
-            />
-          ))}
-        </div>
-
-        {/* Legend Breakdown */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[10px] text-warm-crema/80">
-          {stage.anatomyLayers.map((layer) => (
-            <div key={layer.name} className="flex flex-col border-l border-roasted-coffee/60 pl-2">
-              <span className="text-milk-foam font-semibold">
-                {layer.percentage}% • {layer.name}
-              </span>
-              <span className="text-warm-crema/55 text-[8.5px] truncate">{layer.description}</span>
-            </div>
-          ))}
+        <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+          <span className="text-warm-crema/85 bg-espresso/80 border border-roasted-coffee/80 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+            <Gauge className="h-3.5 w-3.5 text-golden-caramel" />
+            <span>{stage.parameterValue}</span>
+          </span>
+          <span className="text-golden-caramel bg-chocolate/70 border border-golden-caramel/40 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+            <CheckCircle2 className="h-3.5 w-3.5 text-golden-caramel" />
+            <span>{stage.statusBadge}</span>
+          </span>
         </div>
       </div>
-    </div>
-  );
-}
 
-// ----------------------------------------------------------------------
-// SUB-COMPONENT: Macro Visual Card (Photo + Barista Badges & Telemetry)
-// ----------------------------------------------------------------------
-function MacroVisualCard({ stage }: { stage: StageData }) {
-  return (
-    <div
-      data-protected-asset="true"
-      className="relative w-full rounded-3xl overflow-hidden border border-golden-caramel/45 shadow-[0_25px_60px_rgba(0,0,0,0.85)] bg-espresso group select-none"
-    >
-      {/* Photographic Window with Protective Layer */}
-      <div className="relative aspect-[16/11] sm:aspect-[16/10] w-full overflow-hidden select-none">
-        <Image
-          src={stage.image}
-          alt={stage.title}
-          fill
-          draggable={false}
-          sizes="(max-width: 1024px) 100vw, 45vw"
-          style={{ objectPosition: stage.imagePosition || 'center center' }}
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none select-none"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/15 to-transparent pointer-events-none" />
-
-        {/* Transparent Protective Shield */}
-        <div aria-hidden="true" className="absolute inset-0 z-10 pointer-events-none select-none" />
-      </div>
-
-      {/* Floating Top Barista Status Pill */}
-      <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-full bg-espresso/85 border border-golden-caramel/40 px-3 py-1 font-mono text-xs text-golden-caramel backdrop-blur-md shadow-md">
-        <span className="h-2 w-2 rounded-full bg-golden-caramel animate-ping" />
-        <span>Stage {stage.stageNumber} Active</span>
-      </div>
-
-      {/* Floating Top Right Calibration Badge */}
-      <div className="absolute top-4 right-4 z-20 hidden sm:flex items-center gap-1.5 rounded-full bg-espresso/85 border border-roasted-coffee/80 px-3 py-1 font-mono text-xs text-warm-crema backdrop-blur-md">
-        <Gauge className="h-3.5 w-3.5 text-golden-caramel" />
-        <span>{stage.parameterValue}</span>
-      </div>
-
-      {/* Bottom Live Barista Diagnostic Deck */}
-      <div className="p-5 bg-gradient-to-t from-espresso via-espresso/95 to-espresso/80 border-t border-roasted-coffee/60">
-        <div className="grid grid-cols-3 gap-3 font-mono text-xs text-warm-crema">
-          <div className="border-r border-roasted-coffee/60 pr-2">
-            <span className="block text-[9px] uppercase text-golden-caramel tracking-wider flex items-center gap-1">
-              <Clock className="h-2.5 w-2.5" />
-              Duration
-            </span>
-            <span className="text-milk-foam font-semibold">{stage.duration}</span>
-          </div>
-
-          <div className="border-r border-roasted-coffee/60 pr-2">
-            <span className="block text-[9px] uppercase text-golden-caramel tracking-wider flex items-center gap-1">
-              <Gauge className="h-2.5 w-2.5" />
-              Force
-            </span>
-            <span className="text-milk-foam font-semibold">{stage.pressure}</span>
-          </div>
-
+      {/* 2-Column Grid: Writing and Image AT THE SAME LEVEL */}
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+        {/* TEXT & TELEMETRY COLUMN */}
+        <div
+          className={`flex flex-col justify-between ${
+            isEven
+              ? 'order-1 lg:order-1 lg:col-span-6'
+              : 'order-1 lg:order-2 lg:col-span-6'
+          }`}
+        >
+          {/* Header & Story Narrative */}
           <div>
-            <span className="block text-[9px] uppercase text-golden-caramel tracking-wider flex items-center gap-1">
-              <Thermometer className="h-2.5 w-2.5" />
-              Thermal
+            <span className="block font-mono text-xs uppercase tracking-[0.2em] text-warm-crema/75 mb-2">
+              {stage.subtitle}
             </span>
-            <span className="text-milk-foam font-semibold">{stage.temperatureC}°C</span>
+
+            <h3 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-milk-foam font-normal tracking-tight mb-4 leading-[1.1]">
+              {stage.title}
+            </h3>
+
+            <p className="text-warm-crema/90 text-sm sm:text-base leading-relaxed font-light mb-6">
+              {stage.description}
+            </p>
+
+            {/* Live 3-Metric Diagnostic Deck */}
+            <div className="grid grid-cols-3 gap-3 p-3.5 mb-6 rounded-2xl border border-roasted-coffee/70 bg-espresso/70 backdrop-blur-md font-mono text-xs text-warm-crema shadow-inner">
+              <div className="border-r border-roasted-coffee/60 pr-2">
+                <span className="text-[9.5px] uppercase text-golden-caramel tracking-wider flex items-center gap-1 mb-0.5">
+                  <Clock className="h-3 w-3" />
+                  Duration
+                </span>
+                <span className="text-milk-foam font-semibold text-sm">{stage.duration}</span>
+              </div>
+
+              <div className="border-r border-roasted-coffee/60 pr-2">
+                <span className="text-[9.5px] uppercase text-golden-caramel tracking-wider flex items-center gap-1 mb-0.5">
+                  <Gauge className="h-3 w-3" />
+                  Force
+                </span>
+                <span className="text-milk-foam font-semibold text-sm">{stage.pressure}</span>
+              </div>
+
+              <div>
+                <span className="text-[9.5px] uppercase text-golden-caramel tracking-wider flex items-center gap-1 mb-0.5">
+                  <Thermometer className="h-3 w-3" />
+                  Thermal
+                </span>
+                <span className="text-milk-foam font-semibold text-sm">{stage.temperatureC}°C</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Dynamic Thermal Curve & Anatomical Stratification */}
+          <div className="space-y-4 pt-2">
+            {/* Animated Temperature Curve Graph Widget */}
+            <div className="rounded-2xl border border-roasted-coffee/70 bg-espresso/80 p-4 backdrop-blur-md">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-1.5 font-mono text-xs text-golden-caramel uppercase tracking-wider">
+                  <Thermometer className="h-3.5 w-3.5 text-golden-caramel" />
+                  <span>Thermal Curve</span>
+                </div>
+
+                <div className="flex items-center gap-1.5 font-mono text-xs text-milk-foam bg-chocolate/80 border border-golden-caramel/40 px-2.5 py-0.5 rounded-full">
+                  <Flame className="h-3 w-3 text-golden-caramel" />
+                  <span className="font-bold">{stage.temperatureC}°C</span>
+                  <span className="text-warm-crema/60 text-[10px]">({stage.temperatureF}°F)</span>
+                </div>
+              </div>
+
+              {/* Dynamic Mini SVG Temperature Curve */}
+              <div className="relative w-full h-20">
+                <svg viewBox="0 0 340 130" fill="none" className="w-full h-full overflow-visible">
+                  <defs>
+                    <linearGradient id={`grad-${stage.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#662C18" />
+                      <stop offset="35%" stopColor="#CC975E" />
+                      <stop offset="70%" stopColor="#DFBB87" />
+                      <stop offset="100%" stopColor="#B16E3B" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Reference dashed lines */}
+                  <line x1="15" y1="22" x2="325" y2="22" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
+                  <text x="330" y="25" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">95°C</text>
+
+                  <line x1="15" y1="62" x2="325" y2="62" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
+                  <text x="330" y="65" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">65°C</text>
+
+                  <line x1="15" y1="110" x2="325" y2="110" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
+                  <text x="330" y="113" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">20°C</text>
+
+                  {/* Full Process Bezier Spline */}
+                  <path
+                    d="M 30 110 C 65 110, 80 22, 105 22 C 145 22, 160 62, 180 62 C 220 62, 235 60, 255 60 C 285 60, 295 68, 310 68"
+                    stroke={`url(#grad-${stage.id})`}
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Passive Points */}
+                  {CURVE_POINTS.map((pt, pIdx) => (
+                    <circle
+                      key={pIdx}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r="3.5"
+                      fill={pIdx <= stage.curveActiveIndex ? '#DFBB87' : '#491C12'}
+                      stroke="#CC975E"
+                      strokeWidth="1.2"
+                    />
+                  ))}
+
+                  {/* Glowing Active Marker on the Curve */}
+                  <g transform={`translate(${currentPoint.x}, ${currentPoint.y})`}>
+                    <circle r="10" fill="#CC975E" fillOpacity="0.3" className="animate-ping" />
+                    <circle r="5" fill="#EEDDB7" stroke="#250F0C" strokeWidth="2" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            {/* Anatomical Stratification Layers Cutaway */}
+            <div className="rounded-2xl border border-roasted-coffee/60 bg-espresso/80 p-4 backdrop-blur-md">
+              <div className="flex items-center justify-between mb-2.5 font-mono text-[11px] text-golden-caramel uppercase tracking-wider">
+                <span className="flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>{stage.anatomyTitle}</span>
+                </span>
+                <span className="text-warm-crema/60">{stage.statusBadge}</span>
+              </div>
+
+              {/* Multi-Layer Stratum Bar */}
+              <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-espresso border border-roasted-coffee/70 flex p-0.5 mb-2.5">
+                {stage.anatomyLayers.map((layer) => (
+                  <div
+                    key={layer.name}
+                    style={{
+                      width: `${layer.percentage}%`,
+                      backgroundColor: layer.color,
+                    }}
+                    className="h-full rounded-xs transition-all duration-500"
+                    title={`${layer.name}: ${layer.percentage}%`}
+                  />
+                ))}
+              </div>
+
+              {/* Legend Breakdown */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[10px] text-warm-crema/80">
+                {stage.anatomyLayers.map((layer) => (
+                  <div key={layer.name} className="flex flex-col border-l border-roasted-coffee/60 pl-2">
+                    <span className="text-milk-foam font-semibold">
+                      {layer.percentage}% • {layer.name}
+                    </span>
+                    <span className="text-warm-crema/55 text-[8.5px] truncate">{layer.description}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* PHOTOGRAPHIC MACRO VISUAL COLUMN (SAME LEVEL) */}
+        <div
+          data-protected-asset="true"
+          className={`relative w-full min-h-[380px] sm:min-h-[460px] lg:min-h-full rounded-2xl overflow-hidden border border-golden-caramel/45 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-espresso group select-none flex flex-col justify-end ${
+            isEven
+              ? 'order-2 lg:order-2 lg:col-span-6'
+              : 'order-2 lg:order-1 lg:col-span-6'
+          }`}
+        >
+          {/* Authentic High-Resolution Macro Photography */}
+          <Image
+            src={stage.image}
+            alt={stage.title}
+            fill
+            draggable={false}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            style={{ objectPosition: stage.imagePosition || 'center center' }}
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none select-none"
+          />
+
+          {/* Vignette Gradients */}
+          <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/25 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-espresso/35 via-transparent to-espresso/35 pointer-events-none" />
+
+          {/* Transparent Protective Shield */}
+          <div aria-hidden="true" className="absolute inset-0 z-10 pointer-events-none select-none" />
+
+          {/* Top Floating Badge */}
+          <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-full bg-espresso/90 border border-golden-caramel/40 px-3.5 py-1.5 font-mono text-xs text-golden-caramel backdrop-blur-md shadow-md">
+            <span className="h-2 w-2 rounded-full bg-golden-caramel animate-ping" />
+            <span>Stage {stage.stageNumber} Macro Visual</span>
+          </div>
+
+          {/* Top Right Calibration Pill */}
+          <div className="absolute top-4 right-4 z-20 hidden sm:flex items-center gap-1.5 rounded-full bg-espresso/90 border border-roasted-coffee/80 px-3 py-1 font-mono text-xs text-warm-crema backdrop-blur-md">
+            <Gauge className="h-3.5 w-3.5 text-golden-caramel" />
+            <span>{stage.parameterValue}</span>
+          </div>
+
+          {/* Bottom Integrated Plate Legend */}
+          <div className="relative z-20 m-4 p-3.5 rounded-xl bg-espresso/90 border border-golden-caramel/35 backdrop-blur-md flex items-center justify-between text-xs font-mono">
+            <span className="text-milk-foam font-serif italic text-base tracking-wide">{stage.title}</span>
+            <span className="text-golden-caramel text-[11px] uppercase tracking-wider">{stage.duration} • {stage.pressure}</span>
           </div>
         </div>
       </div>
