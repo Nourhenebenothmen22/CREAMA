@@ -21,19 +21,25 @@ export default function Hero() {
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-golden-caramel/10 blur-[140px] rounded-full" />
         <div className="absolute bottom-10 right-10 w-[450px] h-[350px] bg-roasted-coffee/20 blur-[100px] rounded-full" />
 
-        {/* Hero Macro Imagery Composition */}
-        <div className="absolute right-0 top-0 w-full lg:w-7/12 h-full opacity-40 lg:opacity-65 mix-blend-lighten pointer-events-none">
+        {/* Hero Macro Imagery Composition: full-bleed with seamless alpha mask */}
+        <div
+          className="absolute inset-0 w-full h-full opacity-45 lg:opacity-65 mix-blend-lighten pointer-events-none overflow-hidden"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(0,0,0,0.4) 45%, rgba(0,0,0,1) 75%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(0,0,0,0.4) 45%, rgba(0,0,0,1) 75%)',
+          }}
+        >
           <Image
             src="/images/scenes/hero-crema.jpg"
             alt="Macro texture of velvety golden espresso crema"
             fill
             priority
-            sizes="(max-width: 1024px) 100vw, 60vw"
-            className="object-cover object-center scale-105"
+            sizes="100vw"
+            className="object-cover object-right"
           />
-          {/* Gradients to seamlessly blend image into deep espresso */}
-          <div className="absolute inset-0 bg-gradient-to-r from-espresso via-espresso/80 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-espresso/60" />
+          {/* Subtle ambient gradients */}
+          <div className="absolute inset-0 bg-gradient-to-r from-espresso via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-espresso/50" />
         </div>
       </div>
 
