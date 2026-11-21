@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { ArrowDownRight, Compass, Sparkles } from 'lucide-react';
+import { ArrowDownRight, Compass } from 'lucide-react';
 import SteamParticlesCanvas from './SteamParticlesCanvas';
 
 export default function Hero() {
@@ -79,7 +79,7 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="inline-flex items-center gap-2 rounded-full border border-golden-caramel/30 bg-chocolate/40 px-3.5 py-1 text-xs font-mono tracking-widest text-golden-caramel backdrop-blur-md mb-8"
         >
-          <Sparkles className="h-3 w-3" />
+          <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-pulse" />
           <span>EVERY DROP TELLS A STORY</span>
         </motion.div>
 

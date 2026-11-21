@@ -1,6 +1,6 @@
 'use client';
 
-import { Sparkles, Award, ShieldCheck, Flame } from 'lucide-react';
+import { Award, ShieldCheck, Flame } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Craftsmanship() {
@@ -75,7 +75,7 @@ export default function Craftsmanship() {
           {/* Right Column: Pillars of Excellence */}
           <div className="lg:col-span-7 flex flex-col justify-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-golden-caramel/30 bg-chocolate/40 px-3.5 py-1 text-xs font-mono tracking-widest text-golden-caramel backdrop-blur-md mb-4 self-start">
-              <Sparkles className="h-3 w-3" />
+              <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-pulse" />
               <span>THE CREMA HERITAGE</span>
             </div>
 

@@ -8,7 +8,6 @@ import {
   Clock,
   Gauge,
   Layers,
-  Sparkles,
   Flame,
   CheckCircle2,
   ChevronDown,
@@ -265,7 +264,7 @@ export default function BrewLab() {
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2.5 rounded-full border border-golden-caramel/35 bg-chocolate/50 px-4 py-1.5 text-xs font-mono tracking-[0.25em] text-golden-caramel backdrop-blur-md mb-4 shadow-sm"
           >
-            <Sparkles className="h-3.5 w-3.5 text-golden-caramel animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-pulse" />
             <span>VERTICAL ARTISANAL CHRONOLOGY</span>
           </motion.div>
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import SoundAmbiance from '@/components/common/SoundAmbiance';
-import { Menu, X, Coffee, Sparkles } from 'lucide-react';
+import { Menu, X, Coffee } from 'lucide-react';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);

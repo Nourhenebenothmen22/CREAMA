@@ -5,8 +5,7 @@ import { COFFEE_COLLECTION } from '@/data/coffeeCatalog';
 import { CoffeeCategory, CoffeeItem } from '@/types/coffee';
 import CoffeeCard from './CoffeeCard';
 import CoffeeDetailModal from './CoffeeDetailModal';
-import CremaAromaCanvas from './CremaAromaCanvas';
-import { Sparkles, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 
 export default function CoffeeCollection() {
@@ -31,19 +30,18 @@ export default function CoffeeCollection() {
       id="collection"
       className="relative min-h-screen w-full bg-espresso text-milk-foam py-28 px-6 md:px-12 lg:px-20 border-t border-roasted-coffee/30"
     >
-      {/* Background Ambience & Rising Crema Aroma Particles */}
+      {/* Background Ambience */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 right-10 w-[600px] h-[600px] bg-roasted-coffee/15 blur-[180px] rounded-full" />
         <div className="absolute bottom-20 left-10 w-[500px] h-[500px] bg-golden-caramel/10 blur-[150px] rounded-full" />
       </div>
-      <CremaAromaCanvas />
 
       <div className="relative z-20 max-w-7xl mx-auto">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 border-b border-roasted-coffee/40 pb-12">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-golden-caramel/30 bg-chocolate/40 px-3.5 py-1 text-xs font-mono tracking-widest text-golden-caramel backdrop-blur-md mb-4">
-              <Sparkles className="h-3 w-3" />
+              <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-pulse" />
               <span>THE CREMA ARCHIVE</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-milk-foam font-normal tracking-tight">
