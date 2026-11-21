@@ -30,61 +30,61 @@ const SENSORY_SCENES: SensoryScene[] = [
     id: 'aroma',
     number: '01',
     roman: 'I',
-    chapter: 'L’ARÔME',
-    tagline: 'LE PREMIER SOUFFLE • THE FIRST BREATH',
+    chapter: 'THE AROMA',
+    tagline: 'FIRST BREATH • HIGHLAND ROAST',
     headline: 'Inhale the Warmth.',
     whisper:
-      'Avant même que la tasse n’effleure vos lèvres, son arôme de fève grillée et d’huile d’altitude capture l’air. L’esprit s’éveille.',
-    sensoryCue: 'Cacao Torréfié • Fleur de Jasmin • Terre Volcanique',
+      'Before porcelain even touches your lips, the deep fragrance of roasted beans and high-altitude floral oils captivates the air. The senses awaken.',
+    sensoryCue: 'Toasted Cacao • Jasmine Bloom • Volcanic Soil',
     image: '/images/scenes/beans.jpg',
     imagePosition: 'center center',
     accentColor: '#CC975E',
-    ambientNote: 'Altitude 2 100m • Torréfaction Lente',
+    ambientNote: 'Elevation 2,100m • Slow Artisan Roast',
   },
   {
     id: 'crema',
     number: '02',
     roman: 'II',
-    chapter: 'L’OR LIQUIDE',
-    tagline: 'L’EXTRACTION PURE • 9.2 BAR CREMA',
+    chapter: 'LIQUID GOLD',
+    tagline: 'PURE EXTRACTION • 9.2 BAR CREMA',
     headline: 'Dense. Hazelnut. Pure Gold.',
     whisper:
-      'Une nappe épaisse et marbrée de crema noisette qui insulte la gravité. Onctueuse, veloutée, presque tactile.',
-    sensoryCue: 'Crema Tigrée 4.5mm • Corps Soyeux • Zéro Amertume',
+      'A dense, marbled blanket of hazelnut crema that defies gravity. Velvety, lustrous, undeniably irresistible.',
+    sensoryCue: 'Tiger Crema 4.5mm • Silken Body • Zero Bitterness',
     image: '/images/scenes/extraction.jpg',
     imagePosition: 'center center',
     accentColor: '#DFBB87',
-    ambientNote: 'Pression 9.2 Bar Saturated • PID 93.5°C',
+    ambientNote: '9.2 Bar Saturated Pressure • PID 93.5°C',
   },
   {
     id: 'velvet',
     number: '03',
     roman: 'III',
-    chapter: 'LA SOIE',
-    tagline: 'LA CARESSE LACTÉE • WET-PAINT MICROFOAM',
+    chapter: 'THE SILK',
+    tagline: 'TEXTURED CARESS • WET-PAINT MICROFOAM',
     headline: 'Where Silk Meets Fire.',
     whisper:
-      'Le mariage hypnotique de l’espresso noir et du lait texturé en micro-peinture fraîche. La douceur du lactose sans aucun sucre ajouté.',
-    sensoryCue: 'Micro-mousse Satinée • Vanille Bourbon • Caramel Doux',
+      'The hypnotic fusion of obsidian espresso and micro-textured steamed foam. Pure natural sweetness without a single grain of sugar.',
+    sensoryCue: 'Satin Microfoam • Bourbon Vanilla • Warm Caramel',
     image: '/images/scenes/latte-art.jpg',
     imagePosition: 'center 58%',
     accentColor: '#EEDDB7',
-    ambientNote: 'Émulsion Protéique à 64°C • Bec à 4mm',
+    ambientNote: 'Protein Micro-Emulsion at 64°C • 4mm Spout',
   },
   {
     id: 'desire',
     number: '04',
     roman: 'IV',
-    chapter: 'L’INSTANT D’EXTASE',
-    tagline: 'LE PREMIER FRISSON • THE FIRST SIP',
+    chapter: 'THE FIRST SIP',
+    tagline: 'THE PINNACLE MOMENT • PURE THRILL',
     headline: 'One Sip. Pure Craving.',
     whisper:
-      'La céramique chaude dans la paume. La première gorgée sur les lèvres. Le monde s’arrête. L’envie est enfin comblée.',
-    sensoryCue: 'Chaleur Immédiate • Extase Prolongée • Euphorie Pure',
+      'Warm ceramic in your palm. The first sip gliding across your lips. Time stands still. Craving, finally fulfilled.',
+    sensoryCue: 'Instant Warmth • Lasting Euphoria • Pure Bliss',
     image: '/images/scenes/perfect-cup.jpg',
     imagePosition: 'center 45%',
     accentColor: '#CC975E',
-    ambientNote: 'Céramique Préchauffée à 60°C • Apogée Gustative',
+    ambientNote: 'Pre-Warmed 60°C Ceramic • Peak Sensory Note',
   },
 ];
 
@@ -144,7 +144,7 @@ export default function BrewLab() {
             className="inline-flex items-center gap-2.5 rounded-full border border-golden-caramel/35 bg-chocolate/50 px-4 py-1.5 text-xs font-mono tracking-[0.25em] text-golden-caramel backdrop-blur-md mb-4 shadow-sm"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-pulse" />
-            <span>LE FLUX SENSORIEL • L&apos;ÉVEIL DES SENS</span>
+            <span>THE SENSORY CINEMA • AWAKENING OF CRAVING</span>
           </motion.div>
 
           <motion.h2
@@ -154,9 +154,9 @@ export default function BrewLab() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="font-serif text-3xl sm:text-5xl md:text-6xl text-milk-foam font-normal tracking-tight leading-[1.1]"
           >
-            L&apos;Envie Pure.{' '}
+            Pure Craving.{' '}
             <span className="italic text-warm-crema font-light block sm:inline">
-              À Chaque Seconde.
+              In Every Second.
             </span>
           </motion.h2>
         </div>
@@ -234,14 +234,14 @@ export default function BrewLab() {
             <div className="pointer-events-auto flex items-center gap-2">
               <button
                 onClick={handlePrev}
-                aria-label="Scène précédente"
+                aria-label="Previous scene"
                 className="p-2.5 rounded-full bg-espresso/80 border border-golden-caramel/40 text-warm-crema hover:text-golden-caramel hover:border-golden-caramel hover:scale-105 transition-all backdrop-blur-md active:scale-95 shadow-md"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={handleNext}
-                aria-label="Scène suivante"
+                aria-label="Next scene"
                 className="p-2.5 rounded-full bg-espresso/80 border border-golden-caramel/40 text-warm-crema hover:text-golden-caramel hover:border-golden-caramel hover:scale-105 transition-all backdrop-blur-md active:scale-95 shadow-md"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -286,7 +286,7 @@ export default function BrewLab() {
                     onClick={scrollToCollection}
                     className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-golden-caramel text-espresso px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider hover:bg-milk-foam transition-all shadow-md active:scale-95"
                   >
-                    <span>Déguster Maintenant</span>
+                    <span>Taste the Collection</span>
                     <ArrowRight className="h-3 w-3" />
                   </button>
                 </div>
