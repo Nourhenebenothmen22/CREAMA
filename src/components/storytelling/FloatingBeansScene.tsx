@@ -222,15 +222,16 @@ export default function FloatingBeansScene() {
         <div className="absolute bottom-10 right-1/4 w-[500px] h-[400px] bg-roasted-coffee/20 blur-[130px] rounded-full" />
 
         {/* Macro roasted beans photography backdrop with gentle fade */}
-        <div className="absolute inset-0 opacity-25 mix-blend-luminosity">
+        <div data-protected-asset="true" className="absolute inset-0 opacity-25 mix-blend-luminosity select-none">
           <Image
             src="/images/scenes/beans.jpg"
             alt="High-altitude roasted coffee beans texture"
             fill
+            draggable={false}
             sizes="100vw"
-            className="object-cover object-center scale-105"
+            className="object-cover object-center scale-105 pointer-events-none select-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-espresso via-espresso/80 to-espresso" />
+          <div className="absolute inset-0 bg-gradient-to-b from-espresso via-espresso/80 to-espresso pointer-events-none" />
         </div>
       </div>
 

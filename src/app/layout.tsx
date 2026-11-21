@@ -6,6 +6,7 @@ import Footer from '@/components/layout/Footer';
 import CustomCursor from '@/components/common/CustomCursor';
 import FilmGrain from '@/components/common/FilmGrain';
 import SmoothScrollProvider from '@/components/common/SmoothScrollProvider';
+import AssetProtectionProvider from '@/components/common/AssetProtectionProvider';
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -65,13 +66,15 @@ export default function RootLayout({
     >
       <body className="font-sans bg-espresso text-milk-foam antialiased selection:bg-golden-caramel selection:text-espresso">
         <SmoothScrollProvider>
-          <FilmGrain />
-          <CustomCursor />
-          <Navbar />
-          <main id="main-content" tabIndex={-1}>
-            {children}
-          </main>
-          <Footer />
+          <AssetProtectionProvider>
+            <FilmGrain />
+            <CustomCursor />
+            <Navbar />
+            <main id="main-content" tabIndex={-1}>
+              {children}
+            </main>
+            <Footer />
+          </AssetProtectionProvider>
         </SmoothScrollProvider>
       </body>
     </html>

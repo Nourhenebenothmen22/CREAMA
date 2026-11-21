@@ -53,6 +53,57 @@
   }
 }
 
+/* Visual Asset Capture Deterrence */
+img,
+picture,
+video,
+canvas,
+[data-protected-asset="true"] {
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Prevent text selection on purely decorative elements while preserving useful content */
+.select-none,
+[data-decorative="true"],
+svg,
+.cursor-dot,
+.cursor-ring,
+.film-grain {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Preserve text selection for reading, copying notes, and pricing */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+article,
+.selectable-content {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Print Capture Deterrence: Discourage direct Print-to-PDF asset scraping */
+@media print {
+  img,
+  video,
+  canvas {
+    filter: blur(16px) contrast(0.5) !important;
+  }
+}
+
 /* Reduced motion overrides */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -66,15 +66,27 @@ export default function CoffeeDetailModal({ coffee, onClose }: CoffeeDetailModal
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: Visual & Composition */}
               <div className="lg:col-span-5 flex flex-col gap-6">
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-golden-caramel/30 shadow-xl">
+                <div
+                  data-protected-asset="true"
+                  className="relative aspect-square w-full rounded-2xl overflow-hidden border border-golden-caramel/30 shadow-xl select-none"
+                >
                   <Image
                     src={coffee.image}
                     alt={coffee.name}
                     fill
+                    draggable={false}
                     sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover"
+                    className="object-cover pointer-events-none select-none"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-transparent pointer-events-none" />
+                  
+                  {/* Subtle Protective Watermark */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-3 right-3 z-10 font-mono text-[9px] uppercase tracking-widest text-warm-crema/40 bg-espresso/60 px-2 py-0.5 rounded backdrop-blur-xs select-none pointer-events-none"
+                  >
+                    CREMA Atelier ©
+                  </div>
                   <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
                     <span className="rounded-full bg-espresso/80 px-3 py-1 font-mono text-xs uppercase tracking-wider text-golden-caramel border border-golden-caramel/30 backdrop-blur-sm">
                       {coffee.category}

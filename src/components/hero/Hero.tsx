@@ -23,7 +23,8 @@ export default function Hero() {
 
         {/* Hero Macro Imagery Composition: full-bleed with seamless alpha mask */}
         <div
-          className="absolute inset-0 w-full h-full opacity-45 lg:opacity-65 mix-blend-lighten pointer-events-none overflow-hidden"
+          data-protected-asset="true"
+          className="absolute inset-0 w-full h-full opacity-45 lg:opacity-65 mix-blend-lighten pointer-events-none overflow-hidden select-none"
           style={{
             maskImage: 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(0,0,0,0.4) 45%, rgba(0,0,0,1) 75%)',
             WebkitMaskImage: 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(0,0,0,0.4) 45%, rgba(0,0,0,1) 75%)',
@@ -34,8 +35,9 @@ export default function Hero() {
             alt="Macro texture of velvety golden espresso crema"
             fill
             priority
+            draggable={false}
             sizes="100vw"
-            className="object-cover object-right"
+            className="object-cover object-right pointer-events-none select-none"
           />
           {/* Subtle ambient gradients */}
           <div className="absolute inset-0 bg-gradient-to-r from-espresso via-transparent to-transparent" />

@@ -44,15 +44,22 @@ export default function Craftsmanship() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Visual Composition */}
           <div className="lg:col-span-5 relative">
-            <div className="relative aspect-[3/4] w-full rounded-3xl overflow-hidden border border-golden-caramel/30 shadow-2xl">
+            <div
+              data-protected-asset="true"
+              className="relative aspect-[3/4] w-full rounded-3xl overflow-hidden border border-golden-caramel/30 shadow-2xl select-none"
+            >
               <Image
                 src="/images/scenes/beans.jpg"
                 alt="Single-origin roasted coffee beans macro"
                 fill
+                draggable={false}
                 sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
+                className="object-cover pointer-events-none select-none"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-espresso/30" />
+              <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-espresso/30 pointer-events-none" />
+
+              {/* Protective Shield */}
+              <div aria-hidden="true" className="absolute inset-0 z-10 pointer-events-none select-none" />
               
               <div className="absolute bottom-8 left-8 right-8 rounded-2xl bg-espresso/80 border border-golden-caramel/30 p-5 backdrop-blur-md">
                 <span className="font-mono text-[10px] uppercase tracking-widest text-golden-caramel block mb-1">

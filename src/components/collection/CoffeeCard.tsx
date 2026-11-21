@@ -77,16 +77,23 @@ export default function CoffeeCard({ coffee, onSelect }: CoffeeCardProps) {
         )}
 
         <div>
-          {/* Top Image Composition */}
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-roasted-coffee/50 bg-espresso">
+          {/* Top Image Composition with Visual Protection */}
+          <div
+            data-protected-asset="true"
+            className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-roasted-coffee/50 bg-espresso select-none"
+          >
             <Image
               src={coffee.image}
               alt={coffee.name}
               fill
+              draggable={false}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-108"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-108 pointer-events-none select-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-transparent opacity-80" />
+            <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-transparent opacity-80 pointer-events-none" />
+
+            {/* Protective Invisible Shield */}
+            <div aria-hidden="true" className="absolute inset-0 z-10 pointer-events-none select-none" />
 
             {/* Badges */}
             <div className="absolute top-3 left-3 flex items-center gap-2">

@@ -547,17 +547,24 @@ function EditorialCard({ stage, isEven }: { stage: StageData; isEven: boolean })
 // ----------------------------------------------------------------------
 function MacroVisualCard({ stage }: { stage: StageData }) {
   return (
-    <div className="relative w-full rounded-3xl overflow-hidden border border-golden-caramel/45 shadow-[0_25px_60px_rgba(0,0,0,0.85)] bg-espresso group">
-      {/* Photographic Window */}
-      <div className="relative aspect-[16/11] sm:aspect-[16/10] w-full overflow-hidden">
+    <div
+      data-protected-asset="true"
+      className="relative w-full rounded-3xl overflow-hidden border border-golden-caramel/45 shadow-[0_25px_60px_rgba(0,0,0,0.85)] bg-espresso group select-none"
+    >
+      {/* Photographic Window with Protective Layer */}
+      <div className="relative aspect-[16/11] sm:aspect-[16/10] w-full overflow-hidden select-none">
         <Image
           src={stage.image}
           alt={stage.title}
           fill
+          draggable={false}
           sizes="(max-width: 1024px) 100vw, 45vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none select-none"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/15 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/15 to-transparent pointer-events-none" />
+
+        {/* Transparent Protective Shield */}
+        <div aria-hidden="true" className="absolute inset-0 z-10 pointer-events-none select-none" />
       </div>
 
       {/* Floating Top Barista Status Pill */}
