@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
-import { Sparkles, ChevronRight, Play } from 'lucide-react';
 
 interface CinematicCupIntroProps {
   onComplete?: () => void;
@@ -12,7 +11,6 @@ interface CinematicCupIntroProps {
 export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [isAnimating, setIsAnimating] = useState(true);
-  const [currentStep, setCurrentStep] = useState<string>('Preparation');
 
   // DOM Refs
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -26,8 +24,6 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
   const espressoLiquidRef = useRef<HTMLDivElement>(null);
   const cremaLayerRef = useRef<HTMLDivElement>(null);
   const steamCanvasRef = useRef<HTMLCanvasElement>(null);
-  const brandRevealRef = useRef<HTMLDivElement>(null);
-  const skipButtonRef = useRef<HTMLButtonElement>(null);
 
   // Animation timeline reference
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -48,23 +44,23 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       const filter = ctx.createBiquadFilter();
 
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(432, ctx.currentTime); // Warm harmonic frequency
-      osc.frequency.exponentialRampToValueAtTime(216, ctx.currentTime + 1.2);
+      osc.frequency.setValueAtTime(432, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(216, ctx.currentTime + 1.0);
 
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(800, ctx.currentTime);
-      filter.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 1.2);
+      filter.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 1.0);
 
       gain.gain.setValueAtTime(0.001, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
+      gain.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
 
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
 
       osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 1.5);
+      osc.stop(ctx.currentTime + 1.2);
     } catch {
       // Audio autoplay policy failsafe
     }
@@ -88,9 +84,9 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     if (overlayRef.current) {
       gsap.to(overlayRef.current, {
         opacity: 0,
-        scale: 1.03,
-        duration: 0.9,
-        ease: 'power3.inOut',
+        scale: 1.02,
+        duration: 0.8,
+        ease: 'power2.inOut',
         onComplete: () => {
           setIsVisible(false);
           setIsAnimating(false);
@@ -123,9 +119,19 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     return () => window.removeEventListener('replay-crema-intro', handleReplay);
   }, []);
 
+  // Keyboard shortcut (Escape to skip)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === ' ') {
+        dismissIntro();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [dismissIntro]);
+
   // Check initial visibility state on mount
   useEffect(() => {
-    // Respect user's motion preferences
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let alreadySeen = false;
     try {
@@ -146,13 +152,13 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     }
   }, [onComplete]);
 
-  // Main GSAP Animation Sequence
+  // Main GSAP Animation Sequence (Strictly 4 to 5 seconds total)
   useEffect(() => {
     if (!isVisible || !isAnimating) return;
 
     // Responsive horizontal separation offset
     const isMobile = window.innerWidth < 768;
-    const separationDistance = isMobile ? 85 : 155;
+    const separationDistance = isMobile ? 80 : 145;
 
     // Set initial GSAP states
     gsap.set(leftHalfRef.current, {
@@ -165,46 +171,42 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       rotation: 1.2,
       opacity: 1,
     });
-    gsap.set(riftGlowRef.current, { opacity: 0.9, scaleX: 1 });
-    gsap.set(seamGlowRef.current, { opacity: 0.8, strokeWidth: 2.5 });
+    gsap.set(riftGlowRef.current, { opacity: 0.95, scaleX: 1 });
+    gsap.set(seamGlowRef.current, { opacity: 0.85, strokeWidth: 2.5 });
     gsap.set(impactFlashRef.current, { opacity: 0, scale: 0.9 });
     gsap.set(unitedCupRef.current, { opacity: 0 });
     gsap.set(espressoLiquidRef.current, { scaleY: 0, transformOrigin: 'bottom' });
-    gsap.set(cremaLayerRef.current, { scale: 0, opacity: 0, rotation: -20 });
-    gsap.set(brandRevealRef.current, { opacity: 0, y: 25 });
+    gsap.set(cremaLayerRef.current, { scale: 0, opacity: 0, rotation: -15 });
 
-    // Build the Master Timeline
+    // Build the Master Timeline: 4.2s active animation + 0.6s smooth exit dissolve = 4.8s total
     const tl = gsap.timeline({
       onComplete: () => {
-        // Subtle delay before auto-transitioning into hero
-        gsap.delayedCall(1.6, dismissIntro);
+        dismissIntro();
       },
     });
     timelineRef.current = tl;
 
-    // Step 1: Initial suspense and atmospheric rift pulse (0s -> 0.8s)
+    // Phase 1 (0.0s -> 0.4s): Atmospheric breath and initial suspense
     tl.to(
       riftGlowRef.current,
       {
         opacity: 1,
-        duration: 0.8,
+        duration: 0.4,
         ease: 'power2.inOut',
       },
       0
     );
 
-    // Step 2 & 3 & 4: Left & Right halves glide symmetrically to center (0.8s -> 3.0s)
-    tl.add(() => setCurrentStep('Convergence'), 0.8);
-
+    // Phase 2 (0.4s -> 2.3s): Left & Right halves glide symmetrically to center
     tl.to(
       leftHalfRef.current,
       {
         x: 0,
         rotation: 0,
-        duration: 2.2,
+        duration: 1.9,
         ease: 'power3.inOut',
       },
-      0.8
+      0.4
     );
 
     tl.to(
@@ -212,29 +214,28 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       {
         x: 0,
         rotation: 0,
-        duration: 2.2,
+        duration: 1.9,
         ease: 'power3.inOut',
       },
-      0.8
+      0.4
     );
 
     // Rift compresses and intensifies as gap closes
     tl.to(
       riftGlowRef.current,
       {
-        scaleX: 0.15,
-        opacity: 1.5,
-        duration: 1.8,
+        scaleX: 0.1,
+        opacity: 1.4,
+        duration: 1.6,
         ease: 'power2.in',
       },
-      0.8
+      0.4
     );
 
-    // Step 5: Reunion & Golden Fusion Moment at 3.0s
+    // Phase 3 (2.3s): Reunion & Golden Fusion Moment
     tl.add(() => {
-      setCurrentStep('Reconnection');
       playHarmonicPulse();
-    }, 3.0);
+    }, 2.3);
 
     // Immediate contact flash & golden kintsugi burst
     tl.to(
@@ -242,20 +243,20 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       {
         opacity: 0.95,
         scale: 1.15,
-        duration: 0.18,
+        duration: 0.16,
         ease: 'power2.out',
       },
-      3.0
+      2.3
     );
     tl.to(
       impactFlashRef.current,
       {
         opacity: 0,
         scale: 1.3,
-        duration: 0.5,
+        duration: 0.45,
         ease: 'power2.inOut',
       },
-      3.18
+      2.46
     );
 
     // Golden seam flare along the organic fracture
@@ -264,10 +265,10 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       {
         opacity: 1,
         strokeWidth: 4.5,
-        duration: 0.25,
+        duration: 0.22,
         ease: 'power1.out',
       },
-      3.0
+      2.3
     );
 
     // Micro camera settle impact
@@ -275,65 +276,58 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       stageRef.current,
       {
         scale: 1.012,
-        duration: 0.1,
+        duration: 0.08,
         yoyo: true,
         repeat: 1,
         ease: 'power2.inOut',
       },
-      3.02
+      2.32
     );
 
-    // Step 6: Progressive disappearance of separation line into seamless ceramic (3.3s -> 4.4s)
-    tl.add(() => setCurrentStep('Harmonisation'), 3.3);
-
+    // Phase 4 (2.5s -> 3.3s): Seam line melts into seamless ceramic
     tl.to(
       seamGlowRef.current,
       {
         opacity: 0,
         strokeWidth: 1,
-        filter: 'blur(6px)',
-        duration: 1.2,
+        filter: 'blur(5px)',
+        duration: 0.9,
         ease: 'power2.inOut',
       },
-      3.3
+      2.5
     );
 
     tl.to(
       riftGlowRef.current,
       {
         opacity: 0,
-        duration: 0.8,
+        duration: 0.6,
         ease: 'power2.out',
       },
-      3.2
+      2.4
     );
 
-    // Smoothly reveal the unified seamless ceramic vessel
+    // Seamless united ceramic vessel revealed
     tl.to(
       unitedCupRef.current,
       {
         opacity: 1,
-        duration: 0.9,
+        duration: 0.7,
         ease: 'power2.inOut',
       },
-      3.4
+      2.6
     );
 
-    // Step 7: Espresso gradually fills the cup (4.1s -> 5.2s)
-    tl.add(() => setCurrentStep('Infusion Espresso'), 4.1);
-
+    // Phase 5 (2.8s -> 3.7s): Espresso fills & golden crema blooms
     tl.to(
       espressoLiquidRef.current,
       {
         scaleY: 1,
-        duration: 1.3,
+        duration: 0.9,
         ease: 'power2.out',
       },
-      4.1
+      2.8
     );
-
-    // Step 8: Realistic Crema layer forms & blooms across the surface (4.8s -> 6.2s)
-    tl.add(() => setCurrentStep('Naissance de la Crema'), 4.8);
 
     tl.to(
       cremaLayerRef.current,
@@ -341,29 +335,21 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         scale: 1,
         opacity: 1,
         rotation: 0,
-        duration: 1.5,
+        duration: 1.0,
         ease: 'power2.out',
       },
-      4.8
+      3.0
     );
 
-    // Step 9: Delicate steam starts rising naturally (triggered at 5.5s via canvas)
-    tl.add(() => {
-      setCurrentStep('Aura & Vapeur');
-    }, 5.5);
-
-    // Step 10: Reveal CREMA luxury brand logo & typography (5.8s -> 7.2s)
-    tl.add(() => setCurrentStep('CREMA'), 5.8);
-
+    // Phase 6 (3.9s -> 4.6s): Gentle camera ease before fade
     tl.to(
-      brandRevealRef.current,
+      stageRef.current,
       {
-        opacity: 1,
-        y: 0,
-        duration: 1.2,
-        ease: 'power3.out',
+        scale: 1.018,
+        duration: 0.8,
+        ease: 'power1.out',
       },
-      5.8
+      3.8
     );
 
     return () => {
@@ -389,7 +375,6 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     };
     window.addEventListener('resize', handleResize);
 
-    // Steam particle definition
     interface SteamParticle {
       x: number;
       y: number;
@@ -406,24 +391,23 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     }
 
     const particles: SteamParticle[] = [];
-    const maxParticles = 38;
+    const maxParticles = 30;
 
     const createParticle = (): SteamParticle => {
-      // Cup rim opening center in stage percentage: cx=50%, cy=36.5%
-      const originX = width * 0.5 + (Math.random() - 0.5) * (width * 0.22);
+      const originX = width * 0.5 + (Math.random() - 0.5) * (width * 0.2);
       const originY = height * 0.36 + (Math.random() - 0.5) * (height * 0.05);
 
       return {
         x: originX,
         y: originY,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: -(0.55 + Math.random() * 0.65), // Gentle upward drift
-        radius: 6 + Math.random() * 8,
-        maxRadius: 28 + Math.random() * 22,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: -(0.6 + Math.random() * 0.6),
+        radius: 6 + Math.random() * 6,
+        maxRadius: 26 + Math.random() * 18,
         alpha: 0,
-        maxAlpha: 0.18 + Math.random() * 0.16,
+        maxAlpha: 0.16 + Math.random() * 0.14,
         life: 0,
-        maxLife: 100 + Math.random() * 60,
+        maxLife: 80 + Math.random() * 40,
         oscillationSpeed: 0.02 + Math.random() * 0.02,
         oscillationOffset: Math.random() * Math.PI * 2,
       };
@@ -434,7 +418,6 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       ctx.clearRect(0, 0, width, height);
       frame++;
 
-      // Gradually spawn particles after Step 8
       if (particles.length < maxParticles && frame % 4 === 0) {
         particles.push(createParticle());
       }
@@ -443,26 +426,21 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         const p = particles[i];
         p.life++;
 
-        // Curving sine-wave turbulence mimicking soft warm air convection
-        p.x += p.vx + Math.sin(frame * p.oscillationSpeed + p.oscillationOffset) * 0.45;
+        p.x += p.vx + Math.sin(frame * p.oscillationSpeed + p.oscillationOffset) * 0.4;
         p.y += p.vy;
 
-        // Smooth growth as steam expands
         const progress = p.life / p.maxLife;
-        p.radius += (p.maxRadius - p.radius) * 0.015;
+        p.radius += (p.maxRadius - p.radius) * 0.02;
 
-        // Soft alpha bell curve (fade in, linger, gentle dissipation)
         if (progress < 0.25) {
           p.alpha = (progress / 0.25) * p.maxAlpha;
-        } else if (progress > 0.6) {
-          p.alpha = ((1 - progress) / 0.4) * p.maxAlpha;
+        } else if (progress > 0.55) {
+          p.alpha = ((1 - progress) / 0.45) * p.maxAlpha;
         }
 
-        // Draw soft volumetric radial puff
         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(1, p.radius));
-        // Soft warm crema & milk foam tint
         grad.addColorStop(0, `rgba(238, 221, 183, ${Math.max(0, p.alpha)})`);
-        grad.addColorStop(0.5, `rgba(223, 187, 135, ${Math.max(0, p.alpha * 0.45)})`);
+        grad.addColorStop(0.5, `rgba(223, 187, 135, ${Math.max(0, p.alpha * 0.4)})`);
         grad.addColorStop(1, 'rgba(238, 221, 183, 0)');
 
         ctx.fillStyle = grad;
@@ -470,7 +448,6 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         ctx.arc(p.x, p.y, Math.max(1, p.radius), 0, Math.PI * 2);
         ctx.fill();
 
-        // Respawn particle at cycle completion
         if (p.life >= p.maxLife || p.y < height * 0.08) {
           particles[i] = createParticle();
         }
@@ -479,10 +456,9 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       steamAnimIdRef.current = requestAnimationFrame(render);
     };
 
-    // Delay particle simulation until fusion completes
     const startTimeout = setTimeout(() => {
       steamAnimIdRef.current = requestAnimationFrame(render);
-    }, 4500);
+    }, 2600);
 
     return () => {
       clearTimeout(startTimeout);
@@ -496,44 +472,25 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
   return (
     <div
       ref={overlayRef}
+      onClick={dismissIntro}
       role="dialog"
       aria-modal="true"
       aria-label="Introduction Cinématique CREMA"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-espresso text-milk-foam select-none overflow-hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-espresso text-milk-foam select-none overflow-hidden cursor-pointer"
     >
-      {/* Background Atmosphere: Deep Espresso & Subtle Procedural Film Grain */}
+      {/* Background Atmosphere: Deep Espresso & Subtle Radial Lighting */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[600px] bg-golden-caramel/10 blur-[160px] rounded-full" />
         <div className="absolute bottom-10 left-10 w-[450px] h-[350px] bg-roasted-coffee/25 blur-[120px] rounded-full" />
         <div className="absolute inset-0 bg-radial-gradient from-transparent via-espresso/60 to-espresso pointer-events-none" />
       </div>
 
-      {/* Top Header Controls: Elegant Skip Button & Brand Indicator */}
-      <div className="absolute top-6 left-6 right-6 z-40 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full bg-golden-caramel animate-ping" />
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-warm-crema/80">
-            CREMA • {currentStep}
-          </p>
-        </div>
-
-        <button
-          ref={skipButtonRef}
-          onClick={dismissIntro}
-          className="group flex items-center gap-2 rounded-full border border-golden-caramel/40 bg-chocolate/60 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-warm-crema hover:text-milk-foam hover:border-golden-caramel transition-all duration-300 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.5)] focus:outline-none focus:ring-1 focus:ring-golden-caramel"
-          data-magnetic="true"
-        >
-          <span>Passer l&apos;intro</span>
-          <ChevronRight className="h-3 w-3 text-golden-caramel group-hover:translate-x-0.5 transition-transform" />
-        </button>
-      </div>
-
-      {/* Central Cinematic Stage (16:9 Aspect Ratio Container) */}
+      {/* Central Cinematic Stage (16:9 Aspect Ratio Container, Pure Visuals, No Text) */}
       <div
         ref={stageRef}
-        className="relative w-full max-w-5xl aspect-[16/9] mx-4 sm:mx-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] rounded-2xl overflow-hidden border border-roasted-coffee/30 bg-espresso/90"
+        className="relative w-full max-w-5xl aspect-[16/9] mx-4 sm:mx-8 shadow-[0_25px_80px_rgba(0,0,0,0.95)] rounded-2xl overflow-hidden border border-roasted-coffee/20 bg-espresso/90"
       >
-        {/* Base Background Plate: Cinematic Counter & Warm Studio Ambience */}
+        {/* Base Background Plate: Cinematic Table & Ambient Atmosphere */}
         <div className="absolute inset-0 pointer-events-none">
           <Image
             src="/images/scenes/cinematic-bg.jpg"
@@ -543,11 +500,10 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
             draggable={false}
             className="object-cover object-center filter brightness-95 contrast-105 pointer-events-none"
           />
-          {/* Subtle gradient vignette */}
           <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-espresso/60" />
         </div>
 
-        {/* Central Vertical Luminous Rift (Behind the two separated halves) */}
+        {/* Central Vertical Luminous Rift (Between the two separated halves) */}
         <div
           ref={riftGlowRef}
           className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-32 sm:w-48 pointer-events-none z-10 flex items-center justify-center"
@@ -654,7 +610,6 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         </div>
 
         {/* Cup Opening Viewport: Authentic Espresso Filling & Golden Crema Bloom */}
-        {/* Mathematically aligned to cup opening: center x=50%, y=36.5%, w=33.6%, h=9.2% */}
         <div
           className="absolute z-32 pointer-events-none overflow-hidden rounded-[50%]"
           style={{
@@ -673,7 +628,6 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
             ref={espressoLiquidRef}
             className="absolute inset-0 bg-gradient-to-t from-espresso via-chocolate to-roasted-coffee origin-bottom"
           >
-            {/* Liquid surface meniscus specular highlight */}
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-golden-caramel/60 to-transparent blur-[1px]" />
           </div>
 
@@ -689,7 +643,6 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
               draggable={false}
               className="object-cover object-center filter saturate-110 contrast-105"
             />
-            {/* Soft inner radial shadow around cup rim */}
             <div className="absolute inset-0 rounded-[50%] shadow-[inset_0_2px_6px_rgba(0,0,0,0.85)]" />
           </div>
         </div>
@@ -699,47 +652,6 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
           ref={steamCanvasRef}
           className="absolute inset-0 z-35 pointer-events-none w-full h-full mix-blend-screen"
         />
-
-        {/* Brand Reveal Overlay (Step 10: Editorial Monogram & Tagline) */}
-        <div
-          ref={brandRevealRef}
-          className="absolute inset-x-0 bottom-6 sm:bottom-10 z-40 flex flex-col items-center justify-center text-center px-4 pointer-events-none"
-        >
-          <div className="inline-flex items-center gap-2 rounded-full border border-golden-caramel/30 bg-chocolate/70 px-3.5 py-1 text-[10px] font-mono tracking-widest text-golden-caramel backdrop-blur-md mb-3 shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
-            <Sparkles className="h-3 w-3" />
-            <span>CHAQUE GOUTTE RACONTE UNE HISTOIRE</span>
-          </div>
-
-          <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl tracking-[0.25em] font-normal text-milk-foam drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
-            CREMA
-          </h1>
-
-          <p className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-warm-crema/90 mt-2">
-            The Art of Coffee • Est. 2026
-          </p>
-
-          <button
-            onClick={dismissIntro}
-            className="pointer-events-auto mt-5 inline-flex items-center gap-2 rounded-full border border-golden-caramel/60 bg-gradient-to-r from-burnt-caramel/80 to-golden-caramel/90 px-6 py-2 text-xs font-mono uppercase tracking-[0.2em] text-espresso font-semibold hover:shadow-[0_0_25px_rgba(204,151,94,0.6)] hover:scale-105 transition-all duration-300"
-          >
-            <span>Entrer dans l&apos;Atelier</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
-
-      {/* Progress Dots / Narrative Micro-Breadcrumb */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2">
-        {['Preparation', 'Convergence', 'Reconnection', 'Harmonisation', 'Infusion Espresso', 'Naissance de la Crema', 'CREMA'].map((step, idx) => (
-          <span
-            key={idx}
-            className={`h-1.5 rounded-full transition-all duration-500 ${
-              currentStep === step
-                ? 'w-6 bg-golden-caramel shadow-[0_0_8px_#CC975E]'
-                : 'w-1.5 bg-roasted-coffee/60'
-            }`}
-          />
-        ))}
       </div>
     </div>
   );
