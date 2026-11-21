@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import { Sparkles, Volume2, VolumeX, ArrowRight, RotateCcw } from 'lucide-react';
 
 interface Particle {
@@ -483,169 +484,111 @@ export default function CinematicIntro() {
             )}
           </AnimatePresence>
 
-          {/* Phase 2 & 3: The Luxury Porcelain Vessel & Golden Embossed Lid */}
+          {/* Phase 2 & 3: The Photorealistic Luxury Glass Vessel & Handcrafted Metallic Lid */}
           <AnimatePresence>
             {(phase === 'sealing' || phase === 'opening') && (
               <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 1.3 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 1.25 }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 className="relative w-full h-full flex items-center justify-center"
               >
-                {/* 1. Volumetric Golden Light Beam (Explodes upward on phase === 'opening') */}
+                {/* 1. Volumetric Golden Light Beam & Aroma Bloom (Erupts on phase === 'opening') */}
                 {phase === 'opening' && (
-                  <motion.div
-                    initial={{ opacity: 0, scaleY: 0 }}
-                    animate={{ opacity: 1, scaleY: 1 }}
-                    transition={{ duration: 0.9, ease: 'easeOut' }}
-                    className="absolute -top-36 w-48 h-72 bg-gradient-to-t from-golden-caramel/90 via-warm-crema/40 to-transparent blur-xl pointer-events-none"
-                    style={{ transformOrigin: 'bottom center' }}
-                  />
+                  <>
+                    <motion.div
+                      initial={{ opacity: 0, scaleY: 0, scaleX: 0.6 }}
+                      animate={{ opacity: [0, 0.95, 0.8], scaleY: 1, scaleX: 1.2 }}
+                      transition={{ duration: 1.1, ease: 'easeOut' }}
+                      className="absolute -top-44 w-60 h-80 bg-gradient-to-t from-golden-caramel/80 via-warm-crema/35 to-transparent blur-2xl pointer-events-none"
+                      style={{ transformOrigin: 'bottom center' }}
+                    />
+
+                    {/* Ethereal Rising Steam Wisps */}
+                    {[...Array(6)].map((_, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, y: -20, scale: 0.6 }}
+                        animate={{
+                          opacity: [0, 0.7, 0],
+                          y: [-30, -110 - i * 18],
+                          x: [(i % 2 === 0 ? -1 : 1) * (i * 8), (i % 2 === 0 ? 1 : -1) * (i * 14)],
+                          scale: [0.6, 1.4, 2],
+                        }}
+                        transition={{
+                          duration: 1.8 + i * 0.3,
+                          repeat: Infinity,
+                          ease: 'easeOut',
+                          delay: i * 0.15,
+                        }}
+                        className="absolute -top-16 h-8 w-8 rounded-full bg-milk-foam/20 blur-md pointer-events-none"
+                      />
+                    ))}
+                  </>
                 )}
 
-                {/* 2. The Golden Lid (Seals shut in phase 'sealing', lifts gracefully in phase 'opening') */}
+                {/* 2. The Photorealistic Handcrafted Metallic Lid */}
                 <motion.div
-                  initial={{ y: -100, rotate: -8, opacity: 0 }}
+                  initial={{ y: -130, rotate: -12, opacity: 0, scale: 0.92 }}
                   animate={
                     phase === 'sealing'
                       ? {
-                          y: 0,
+                          y: -36,
                           rotate: 0,
+                          x: 0,
                           opacity: 1,
+                          scale: 1,
                           transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
                         }
                       : {
-                          y: -95,
-                          rotate: -16,
-                          x: 20,
+                          y: -140,
+                          rotate: -18,
+                          x: 32,
                           opacity: 1,
-                          transition: { duration: 1.1, ease: [0.16, 1, 0.3, 1] },
+                          scale: 1.04,
+                          transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
                         }
                   }
-                  className="absolute z-30 top-14 w-44 sm:w-52 filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.8)]"
+                  className="absolute z-30 -top-6 w-56 sm:w-68 filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.95)]"
                 >
-                  <svg viewBox="0 0 200 65" fill="none" className="w-full h-auto">
-                    <defs>
-                      <linearGradient id="lidGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#DFBB87" />
-                        <stop offset="25%" stopColor="#CC975E" />
-                        <stop offset="60%" stopColor="#914B25" />
-                        <stop offset="85%" stopColor="#662C18" />
-                        <stop offset="100%" stopColor="#EEDDB7" />
-                      </linearGradient>
-                      <linearGradient id="handleGold" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#EEDDB7" />
-                        <stop offset="100%" stopColor="#B16E3B" />
-                      </linearGradient>
-                    </defs>
+                  <Image
+                    src="/images/intro/realistic-lid-clean.png"
+                    alt="CREMA Handcrafted Golden Lid"
+                    width={855}
+                    height={692}
+                    priority
+                    className="w-full h-auto object-contain select-none pointer-events-none"
+                  />
 
-                    {/* Sculptural Golden Brass Handle */}
-                    <ellipse cx="100" cy="8" rx="14" ry="7" fill="url(#handleGold)" />
-                    <rect x="96" y="8" width="8" height="10" rx="3" fill="url(#handleGold)" />
-
-                    {/* Stepped Metallic Dome */}
-                    <path
-                      d="M 20 40 Q 100 15 180 40 L 190 48 Q 100 30 10 48 Z"
-                      fill="url(#lidGold)"
-                      stroke="#CC975E"
-                      strokeWidth="1.5"
-                    />
-
-                    {/* Polished Rim Flange */}
-                    <ellipse
-                      cx="100"
-                      cy="48"
-                      rx="94"
-                      ry="12"
-                      fill="#250F0C"
-                      stroke="url(#lidGold)"
-                      strokeWidth="2.5"
-                    />
-
-                    {/* Embossed Brand Crest */}
-                    <text
-                      x="100"
-                      y="40"
-                      textAnchor="middle"
-                      fill="#EEDDB7"
-                      fontSize="9"
-                      fontFamily="serif"
-                      letterSpacing="3"
-                      fontWeight="bold"
-                    >
-                      CREMA • 9 BARS
-                    </text>
-                  </svg>
-
-                  {/* Pressure Sealing Steam Wisps */}
+                  {/* 9 Bars Pressure Sealing Pulse & Flare */}
                   {phase === 'sealing' && (
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: [0, 0.8, 0], scale: [0.8, 1.2, 1.5] }}
-                      transition={{ duration: 1.2, repeat: Infinity }}
-                      className="absolute -inset-2 rounded-full border border-golden-caramel/40 blur-xs pointer-events-none"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: [0, 0.9, 0], scale: [0.95, 1.15, 1.35] }}
+                      transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut' }}
+                      className="absolute inset-0 rounded-full border border-golden-caramel/70 blur-xs pointer-events-none"
                     />
                   )}
                 </motion.div>
 
-                {/* 3. The Matte Ceramic Cup Body */}
-                <div className="relative z-20 top-8 w-44 sm:w-52">
-                  <svg viewBox="0 0 200 160" fill="none" className="w-full h-auto">
-                    <defs>
-                      <linearGradient id="cupCeramic" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#120604" />
-                        <stop offset="30%" stopColor="#2D110D" />
-                        <stop offset="70%" stopColor="#4A1D15" />
-                        <stop offset="100%" stopColor="#120604" />
-                      </linearGradient>
-                      <linearGradient id="cremaInterior" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#DFBB87" />
-                        <stop offset="50%" stopColor="#B16E3B" />
-                        <stop offset="100%" stopColor="#250F0C" />
-                      </linearGradient>
-                    </defs>
+                {/* 3. The Photorealistic Double-Walled Coffee Glass */}
+                <div className="relative z-20 top-4 w-60 sm:w-72 filter drop-shadow-[0_25px_50px_rgba(0,0,0,0.95)]">
+                  <Image
+                    src="/images/intro/realistic-cup-clean.png"
+                    alt="CREMA Artisanal Coffee Glass"
+                    width={946}
+                    height={888}
+                    priority
+                    className="w-full h-auto object-contain select-none pointer-events-none"
+                  />
 
-                    {/* Cup Exterior Silhouette */}
-                    <path
-                      d="M 15 35 Q 22 135 100 145 Q 178 135 185 35 Z"
-                      fill="url(#cupCeramic)"
-                      stroke="#662C18"
-                      strokeWidth="2"
-                    />
-
-                    {/* Ergonomic Sculpted Handle */}
-                    <path
-                      d="M 180 50 C 225 60 220 115 170 120 C 165 110 185 105 188 85 C 190 65 175 60 180 50 Z"
-                      fill="url(#cupCeramic)"
-                      stroke="#914B25"
-                      strokeWidth="1.5"
-                    />
-
-                    {/* Liquid Golden Crema Rim Interior */}
-                    <ellipse
-                      cx="100"
-                      cy="38"
-                      rx="85"
-                      ry="16"
-                      fill="url(#cremaInterior)"
-                      stroke="#CC975E"
-                      strokeWidth="1.5"
-                    />
-
-                    {/* Concentric Crema Fluid Ripple */}
-                    <motion.ellipse
-                      cx="100"
-                      cy="38"
-                      rx="40"
-                      ry="8"
-                      fill="none"
-                      stroke="#EEDDB7"
-                      strokeWidth="1.2"
-                      animate={{ rx: [20, 75], ry: [4, 14], opacity: [0.9, 0] }}
-                      transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
-                    />
-                  </svg>
+                  {/* Concentric Golden Crema Flare Reflection on the Brim */}
+                  <motion.div
+                    animate={{ opacity: [0.3, 0.8, 0.3] }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute top-2 left-1/2 -translate-x-1/2 w-44 h-8 rounded-full bg-golden-caramel/15 blur-md pointer-events-none"
+                  />
                 </div>
               </motion.div>
             )}
