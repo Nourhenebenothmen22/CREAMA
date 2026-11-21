@@ -275,66 +275,45 @@ export default function CinematicIntro() {
     timelineRef.current = tl;
 
     // =========================================================================
-    // 1. CONDENSATION AT THE TOP (0.0s – 0.25s)
-    // The droplet clearly forms at the top of the viewport at 100% full opacity.
-    // The viewer instantly sees its exact origin.
-    // =========================================================================
-    tl.add(() => {
-      playProceduralSound('condense');
-    }, 0.0);
-
-    // Initial state: localized at top (y: 0, opacity: 0, scale: 0)
-    gsap.set(dropRef.current, {
-      y: 0,
-      scale: 0,
-      opacity: 0,
-    });
-
-    // Condenses into full view at the top
-    tl.to(
-      dropRef.current,
-      {
-        scale: 1,
-        opacity: 1,
-        duration: 0.25,
-        ease: 'back.out(2)',
-      },
-      0.05
-    );
-
-    // =========================================================================
-    // 2. UNBROKEN CONTINUOUS DESCENT (0.25s – 1.35s)
-    // Traverses the screen from top to bottom at 100% constant visibility.
-    // NO PAUSE. NO STALLING AT CENTER.
+    // 1. DIRECT, UNSTOPPABLE TOP-TO-BOTTOM DROPLET TRAJECTORY (0.0s – 0.90s)
+    // Starts above viewport, immediately falls without any pause or condensation delay.
     // =========================================================================
     tl.add(() => {
       playProceduralSound('drop');
-    }, 0.25);
+    }, 0.0);
 
+    // Initial state: starts above viewport, fully formed, zero hesitation
+    gsap.set(dropRef.current, {
+      y: -60,
+      scaleY: 1.2,
+      scaleX: 0.9,
+      opacity: 1,
+    });
+
+    // Directly falls through the screen from top to bottom in one swift, continuous motion
     tl.to(
       dropRef.current,
       {
-        y: windowH,
-        scaleY: 1.25,
+        y: windowH + 60,
+        scaleY: 1.35,
         scaleX: 0.85,
-        opacity: 1,
-        duration: 1.1,
-        ease: 'power2.in',
+        duration: 0.9,
+        ease: 'none',
         onUpdate: function () {
-          const currentY = (gsap.getProperty(dropRef.current, 'y') as number) + 80;
-          emitTrailParticles(cx, currentY);
+          const currentY = gsap.getProperty(dropRef.current, 'y') as number;
+          emitTrailParticles(cx, currentY + 12);
         },
       },
-      0.25
+      0.0
     );
 
     // =========================================================================
-    // 3. AWAKENING OF HORIZONTAL GOLDEN LINE & CREMA (0.65s – 1.35s)
-    // As the droplet crosses the center plane, it ignites the hairline & letters
+    // 2. AWAKENING OF HORIZONTAL GOLDEN LINE & CREMA (0.42s – 1.0s)
+    // As the droplet crosses the center line, it ignites the hairline & letters
     // =========================================================================
     tl.add(() => {
       playProceduralSound('ignite');
-    }, 0.65);
+    }, 0.42);
 
     // Horizontal golden hairline draws outward from center (NO CIRCLES)
     tl.fromTo(
@@ -343,10 +322,10 @@ export default function CinematicIntro() {
       {
         scaleX: 1,
         opacity: 0.85,
-        duration: 0.55,
+        duration: 0.5,
         ease: 'power3.out',
       },
-      0.65
+      0.42
     );
 
     // Letters C • R • E • M • A materialize vertically with liquid-to-gold clarity
@@ -355,7 +334,7 @@ export default function CinematicIntro() {
       tl.fromTo(
         validLetters,
         {
-          y: 20,
+          y: 18,
           opacity: 0,
           filter: 'blur(8px) brightness(1.6)',
         },
@@ -363,17 +342,17 @@ export default function CinematicIntro() {
           y: 0,
           opacity: 1,
           filter: 'blur(0px) brightness(1)',
-          duration: 0.65,
+          duration: 0.6,
           stagger: 0.05,
           ease: 'power3.out',
         },
-        0.7
+        0.46
       );
     }
 
     tl.add(() => {
       playProceduralSound('shimmer');
-    }, 0.95);
+    }, 0.72);
 
     // Tagline appears beneath the horizontal golden hairline
     tl.fromTo(
@@ -383,22 +362,22 @@ export default function CinematicIntro() {
         opacity: 0.85,
         y: 0,
         letterSpacing: '0.22em',
-        duration: 0.6,
+        duration: 0.55,
         ease: 'power2.out',
       },
-      0.95
+      0.75
     );
 
     // =========================================================================
-    // 4. STEAM & SPECULAR LIGHT GLEAM (1.35s – 2.1s)
-    // Droplet has cleanly exited off the bottom. The typography shines.
+    // 3. STEAM & SPECULAR LIGHT GLEAM (1.05s – 1.85s)
+    // Droplet has already exited off the bottom. The typography shines.
     // =========================================================================
     // Thermal steam wisp rises gently behind CREMA
     tl.fromTo(
       steamRef.current,
       { opacity: 0, y: 15 },
-      { opacity: 0.4, y: -20, duration: 0.8, ease: 'sine.out' },
-      1.35
+      { opacity: 0.4, y: -20, duration: 0.75, ease: 'sine.out' },
+      1.05
     );
 
     // Specular diagonal light sweep across CREMA
@@ -411,16 +390,16 @@ export default function CinematicIntro() {
         duration: 0.65,
         ease: 'power2.inOut',
       },
-      1.45
+      1.2
     );
 
     // =========================================================================
-    // 5. SEAMLESS CINEMATIC TRANSITION TO WEBSITE (2.3s – 3.2s)
-    // Total timer regulated to exactly 3.2 seconds
+    // 4. SEAMLESS CINEMATIC TRANSITION TO WEBSITE (2.0s – 2.7s)
+    // Total timer regulated to exactly 2.7 seconds
     // =========================================================================
     tl.add(() => {
       playProceduralSound('transition');
-    }, 2.3);
+    }, 2.0);
 
     // Horizontal golden hairline gently expands and dissolves into hero
     tl.to(
@@ -428,10 +407,10 @@ export default function CinematicIntro() {
       {
         scaleX: 2.5,
         opacity: 0,
-        duration: 0.65,
+        duration: 0.6,
         ease: 'power2.inOut',
       },
-      2.3
+      2.0
     );
 
     // Logo & tagline gracefully lift and blur slightly
@@ -441,10 +420,10 @@ export default function CinematicIntro() {
         opacity: 0,
         y: -14,
         filter: 'blur(5px)',
-        duration: 0.6,
+        duration: 0.55,
         ease: 'power2.in',
       },
-      2.4
+      2.05
     );
 
     // Dark curtain dissolves seamlessly into the CREMA hero section
@@ -452,10 +431,10 @@ export default function CinematicIntro() {
       exitCurtainRef.current,
       {
         opacity: 0,
-        duration: 0.75,
+        duration: 0.65,
         ease: 'power2.inOut',
       },
-      2.45
+      2.1
     );
 
     return () => {
@@ -491,10 +470,9 @@ export default function CinematicIntro() {
         className="absolute inset-0 pointer-events-none z-20"
       />
 
-      {/* 3. The Continuous Top-to-Bottom Falling Droplet (Positioned clearly at the top) */}
+      {/* 3. The Continuous Top-to-Bottom Falling Droplet (Starts above screen, falls through) */}
       <div
-        className="absolute left-1/2 -translate-x-1/2 z-30 pointer-events-none"
-        style={{ top: '80px' }}
+        className="absolute left-1/2 -translate-x-1/2 top-0 z-30 pointer-events-none"
       >
         <svg
           ref={dropRef}
@@ -502,6 +480,7 @@ export default function CinematicIntro() {
           height="38"
           viewBox="0 0 26 38"
           fill="none"
+          style={{ transform: 'translateY(-60px)' }}
           className="drop-shadow-[0_4px_18px_rgba(204,151,94,0.7)]"
         >
           <defs>
