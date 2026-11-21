@@ -71,7 +71,7 @@ export default function Navbar() {
             onClick={() => scrollTo('brew-lab')}
             className="hover:text-golden-caramel transition-colors"
           >
-            Brew Lab
+            The Acclaim
           </button>
           <button
             onClick={() => scrollTo('craftsmanship')}
@@ -115,7 +115,7 @@ export default function Navbar() {
               onClick={() => scrollTo('brew-lab')}
               className="text-left py-2 border-b border-roasted-coffee/40 hover:text-golden-caramel"
             >
-              Brew Lab
+              The Acclaim
             </button>
             <button
               onClick={() => scrollTo('craftsmanship')}
