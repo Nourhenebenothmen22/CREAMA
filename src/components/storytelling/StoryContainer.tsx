@@ -4,15 +4,12 @@ import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { STORY_SCENES } from '@/data/coffeeCatalog';
-import FallingBeansCanvas from './FallingBeansCanvas';
-import GrindingSimulation from './GrindingSimulation';
-import ExtractionSimulation from './ExtractionSimulation';
-import MilkIntegrationSimulation from './MilkIntegrationSimulation';
-import LatteArtCanvas from './LatteArtCanvas';
-import { ChevronRight, ChevronLeft, Sparkles } from 'lucide-react';
+import CinematicCoffee3D from './CinematicCoffee3D';
+import { ChevronRight, ChevronLeft, Sparkles, Box, Camera, Film } from 'lucide-react';
 
 export default function StoryContainer() {
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
+  const [viewMode, setViewMode] = useState<'3d' | 'macro'>('3d');
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const activeScene = STORY_SCENES[activeSceneIndex];
@@ -173,51 +170,47 @@ export default function StoryContainer() {
               </div>
             </div>
 
-            {/* Right Column: High-Fidelity Visual Simulation */}
-            <div className="lg:col-span-6 relative flex items-center justify-center">
-              {activeSceneIndex === 0 && (
-                <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-golden-caramel/30 shadow-2xl">
-                  <Image
-                    src={activeScene.image}
-                    alt={activeScene.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-espresso/30" />
-                  <FallingBeansCanvas />
-                  <div className="absolute bottom-4 left-4 z-30 font-mono text-[10px] tracking-widest uppercase bg-espresso/80 px-2.5 py-1 rounded text-golden-caramel border border-golden-caramel/30">
-                    High-Altitude Bourbon Arabica
-                  </div>
+            {/* Right Column: High-Fidelity 3D Simulation & Cinematic Stream */}
+            <div className="lg:col-span-6 relative flex flex-col items-center justify-center">
+              {/* View Mode Toggle Header */}
+              <div className="w-full flex items-center justify-between mb-3 px-1">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-golden-caramel">
+                  <Film className="h-3.5 w-3.5" />
+                  <span>Cinematic Production Stream</span>
                 </div>
-              )}
 
-              {activeSceneIndex === 1 && (
+                <div className="flex items-center gap-1 rounded-full border border-roasted-coffee/60 bg-espresso/80 p-0.5 font-mono text-[10px]">
+                  <button
+                    onClick={() => setViewMode('3d')}
+                    className={`flex items-center gap-1 px-3 py-1 rounded-full transition-colors ${
+                      viewMode === '3d'
+                        ? 'bg-golden-caramel text-espresso font-bold'
+                        : 'text-warm-crema/70 hover:text-milk-foam'
+                    }`}
+                  >
+                    <Box className="h-3 w-3" />
+                    <span>Realtime 3D</span>
+                  </button>
+                  <button
+                    onClick={() => setViewMode('macro')}
+                    className={`flex items-center gap-1 px-3 py-1 rounded-full transition-colors ${
+                      viewMode === 'macro'
+                        ? 'bg-golden-caramel text-espresso font-bold'
+                        : 'text-warm-crema/70 hover:text-milk-foam'
+                    }`}
+                  >
+                    <Camera className="h-3 w-3" />
+                    <span>Macro Shot</span>
+                  </button>
+                </div>
+              </div>
+
+              {viewMode === '3d' ? (
                 <div className="w-full">
-                  <GrindingSimulation />
+                  <CinematicCoffee3D sceneIndex={activeSceneIndex} />
                 </div>
-              )}
-
-              {activeSceneIndex === 2 && (
-                <div className="w-full">
-                  <ExtractionSimulation />
-                </div>
-              )}
-
-              {activeSceneIndex === 3 && (
-                <div className="w-full">
-                  <MilkIntegrationSimulation />
-                </div>
-              )}
-
-              {activeSceneIndex === 4 && (
-                <div className="w-full">
-                  <LatteArtCanvas />
-                </div>
-              )}
-
-              {activeSceneIndex === 5 && (
-                <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-golden-caramel/30 shadow-2xl flex items-center justify-center">
+              ) : (
+                <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden border border-golden-caramel/30 shadow-2xl">
                   <Image
                     src={activeScene.image}
                     alt={activeScene.title}
@@ -225,16 +218,9 @@ export default function StoryContainer() {
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-espresso/90 via-espresso/30 to-transparent" />
-                  
-                  {/* Final Climax Overlay */}
-                  <div className="absolute inset-x-6 bottom-6 z-30 text-center">
-                    <p className="font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel mb-2">
-                      The Climax
-                    </p>
-                    <h4 className="font-serif text-2xl sm:text-3xl text-milk-foam font-normal">
-                      &ldquo;Crafted with Passion. Served with Perfection.&rdquo;
-                    </h4>
+                  <div className="absolute inset-0 bg-gradient-to-t from-espresso/90 via-espresso/20 to-transparent" />
+                  <div className="absolute bottom-4 left-4 z-30 font-mono text-[10px] tracking-widest uppercase bg-espresso/80 px-2.5 py-1 rounded text-golden-caramel border border-golden-caramel/30 backdrop-blur-sm">
+                    {activeScene.title} • Macro Focus
                   </div>
                 </div>
               )}
