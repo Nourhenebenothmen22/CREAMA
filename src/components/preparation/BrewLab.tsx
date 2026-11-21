@@ -20,6 +20,7 @@ interface StageData {
   subtitle: string;
   description: string;
   image: string;
+  imagePosition?: string;
   temperatureC: number;
   temperatureF: number;
   duration: string;
@@ -47,6 +48,7 @@ const VERTICAL_STAGES: StageData[] = [
     description:
       'High-altitude roasted beans enter hardened conical titanium burrs. The grinding process creates a calibrated bimodal particle distribution (220–250 µm) that maximizes aromatic surface area while preventing astringent microscopic fines.',
     image: '/images/scenes/grinding.jpg',
+    imagePosition: 'center center',
     temperatureC: 22,
     temperatureF: 71.6,
     duration: '12 sec',
@@ -67,20 +69,21 @@ const VERTICAL_STAGES: StageData[] = [
     id: 2,
     stageNumber: '02',
     title: '9.2 Bar Hydraulic Extraction',
-    subtitle: 'Oil Emulsification & Crema Birth',
+    subtitle: 'Pure Crema Emulsion & Lipid Crown',
     description:
-      'Purified water at 93.5°C is forced through the compacted puck under 9.2 bars of saturated hydraulic pressure. Lipids, melanoidins, and soluble aromatics emulsify into a golden, hazelnut-hued liquid stream — the birth of pure espresso crema.',
+      'Purified water at 93.5°C penetrates the compacted puck under 9.2 bars of calibrated hydraulic pressure. Aromatic lipids, melanoidins, and soluble oils emulsify into the dense, hazelnut-hued crema crown resting atop the deep espresso body.',
     image: '/images/scenes/extraction.jpg',
+    imagePosition: 'center center',
     temperatureC: 93.5,
     temperatureF: 200.3,
     duration: '28 sec',
     pressure: '9.2 Bars Saturated',
     parameterName: 'PID Water Temp',
-    parameterValue: '93.5°C ±0.2°C',
+    parameterValue: '93.5°C PID • 9.2 Bar',
     thermalZone: 'Peak Extraction Heat',
-    statusBadge: 'Tiger-Stripe Flow Active',
+    statusBadge: 'Velvety Crema Crown Formed',
     curveActiveIndex: 1,
-    anatomyTitle: 'Extraction Stream Anatomy',
+    anatomyTitle: 'Extracted Espresso Anatomy',
     anatomyLayers: [
       { name: 'Emulsified Crema Lipids', percentage: 38, description: 'Micro-bubbles & golden coffee oils', color: '#CC975E' },
       { name: 'Dissolved Soluble Solids', percentage: 42, description: 'Organic acids, sugars & caffeine', color: '#491C12' },
@@ -95,6 +98,7 @@ const VERTICAL_STAGES: StageData[] = [
     description:
       'Dry micro-steam injects kinetic vortices into fresh whole milk. At 64°C, whey proteins naturally unfold to trap microscopic air bubbles (<0.1 mm), creating a glossy "wet-paint" microfoam with silky mouthfeel and zero added sugar.',
     image: '/images/scenes/milk.jpg',
+    imagePosition: 'center center',
     temperatureC: 64,
     temperatureF: 147.2,
     duration: '18 sec',
@@ -119,6 +123,7 @@ const VERTICAL_STAGES: StageData[] = [
     description:
       'With the pitcher spout dropped to within 5 mm of the espresso surface, wrist oscillations gently displace the dark golden crema. White microfoam rises through the surface tension, sculpting crisp rosettas, tulips, and swans.',
     image: '/images/scenes/latte-art.jpg',
+    imagePosition: 'center 58%',
     temperatureC: 65,
     temperatureF: 149.0,
     duration: '10 sec',
@@ -143,6 +148,7 @@ const VERTICAL_STAGES: StageData[] = [
     description:
       'Served in a pre-warmed 220ml ceramic vessel. The dense crema crown insulates and preserves volatile chocolate, roasted hazelnut, and toasted caramel notes for an unforgettable tasting experience.',
     image: '/images/scenes/perfect-cup.jpg',
+    imagePosition: 'center 45%',
     temperatureC: 60,
     temperatureF: 140.0,
     duration: 'Instantaneous',
@@ -340,36 +346,29 @@ export default function BrewLab() {
                     </motion.div>
                   </div>
 
-                  {/* Desktop Layout: Alternating Left and Right Column for Luxury Editorial Rythm */}
+                  {/* Desktop Layout: Alternating Left and Right Column for Luxury Editorial Rhythm */}
+                  {/* Mobile Layout: Consistent Text first (order-1), then Macro Visual (order-2) */}
 
-                  {/* LEFT BLOCK: When isEven, it's Editorial Text + Curve + Anatomy; When isOdd, it's Macro Visual */}
+                  {/* BLOCK 1: Editorial Text, Dynamic Thermal Curve & Anatomical Stratification */}
                   <div
-                    className={`pl-12 sm:pl-16 lg:pl-0 lg:col-span-6 ${
-                      isEven ? 'lg:pr-8 lg:text-right' : 'lg:order-2 lg:pl-8 lg:text-left'
+                    className={`order-1 pl-12 sm:pl-16 lg:pl-0 lg:col-span-6 ${
+                      isEven
+                        ? 'lg:order-1 lg:pr-8'
+                        : 'lg:order-2 lg:pl-8'
                     }`}
                   >
-                    {isEven ? (
-                      /* Editorial Narrative, Dynamic Thermal Curve & Anatomical Stratification */
-                      <EditorialCard stage={stage} isEven={isEven} />
-                    ) : (
-                      /* Macro Visual Window with Barista Badges */
-                      <MacroVisualCard stage={stage} />
-                    )}
+                    <EditorialCard stage={stage} isEven={isEven} />
                   </div>
 
-                  {/* RIGHT BLOCK: When isEven, it's Macro Visual; When isOdd, it's Editorial Text + Curve + Anatomy */}
+                  {/* BLOCK 2: Macro Visual Window with Barista Badges & Telemetry */}
                   <div
-                    className={`pl-12 sm:pl-16 lg:pl-0 lg:col-span-6 ${
-                      isEven ? 'lg:pl-8 lg:text-left' : 'lg:order-1 lg:pr-8 lg:text-right'
+                    className={`order-2 pl-12 sm:pl-16 lg:pl-0 lg:col-span-6 ${
+                      isEven
+                        ? 'lg:order-2 lg:pl-8'
+                        : 'lg:order-1 lg:pr-8'
                     }`}
                   >
-                    {isEven ? (
-                      /* Macro Visual Window with Barista Badges */
-                      <MacroVisualCard stage={stage} />
-                    ) : (
-                      /* Editorial Narrative, Dynamic Thermal Curve & Anatomical Stratification */
-                      <EditorialCard stage={stage} isEven={isEven} />
-                    )}
+                    <MacroVisualCard stage={stage} />
                   </div>
                 </motion.div>
               );
@@ -390,7 +389,7 @@ export default function BrewLab() {
           </div>
 
           <span className="font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel block mb-2">
-            RITUEL D&apos;EXTRACTION PARFAIT
+            THE MASTERWORK COMPLETED • EQUILIBRIUM REACHED
           </span>
 
           <h3 className="font-serif text-3xl sm:text-4xl text-milk-foam font-normal mb-3">
@@ -398,7 +397,7 @@ export default function BrewLab() {
           </h3>
 
           <p className="text-warm-crema/80 font-light text-sm sm:text-base leading-relaxed">
-            De la mouture micrométrique jusqu&apos;à la dernière volute de mousse dorée, chaque tasse CREMA est une symphonie de température, de pression et de savoir-faire.
+            From micrometric particle calibration to the final velvety crema swirl, every CREMA vessel is a disciplined symphony of temperature, hydraulic pressure, and artisanal mastery.
           </p>
         </motion.div>
       </div>
@@ -413,9 +412,9 @@ function EditorialCard({ stage, isEven }: { stage: StageData; isEven: boolean })
   const currentPoint = CURVE_POINTS[stage.curveActiveIndex];
 
   return (
-    <div className="rounded-3xl border border-golden-caramel/30 bg-chocolate/40 p-6 sm:p-8 backdrop-blur-xl shadow-[0_20px_45px_rgba(0,0,0,0.7)] transition-all hover:border-golden-caramel/50">
+    <div className="rounded-3xl border border-golden-caramel/30 bg-chocolate/40 p-6 sm:p-8 backdrop-blur-xl shadow-[0_20px_45px_rgba(0,0,0,0.7)] transition-all hover:border-golden-caramel/50 text-left">
       {/* Eyebrow & Stage Number Tag */}
-      <div className={`flex items-center gap-3 mb-3 ${isEven ? 'lg:justify-end' : 'lg:justify-start'}`}>
+      <div className="flex items-center gap-3 mb-3">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel">
           STAGE {stage.stageNumber} • {stage.thermalZone}
         </span>
@@ -429,7 +428,7 @@ function EditorialCard({ stage, isEven }: { stage: StageData; isEven: boolean })
         {stage.title}
       </h3>
 
-      <p className="text-warm-crema/90 text-sm sm:text-base leading-relaxed font-light mb-6 text-left">
+      <p className="text-warm-crema/90 text-sm sm:text-base leading-relaxed font-light mb-6">
         {stage.description}
       </p>
 
@@ -558,6 +557,7 @@ function MacroVisualCard({ stage }: { stage: StageData }) {
           fill
           draggable={false}
           sizes="(max-width: 1024px) 100vw, 45vw"
+          style={{ objectPosition: stage.imagePosition || 'center center' }}
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none select-none"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/15 to-transparent pointer-events-none" />
