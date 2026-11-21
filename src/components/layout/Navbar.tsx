@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import SoundAmbiance from '@/components/common/SoundAmbiance';
-import { Menu, X, Coffee } from 'lucide-react';
+import { Menu, X, Coffee, Sparkles } from 'lucide-react';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -81,8 +81,23 @@ export default function Navbar() {
           </button>
         </nav>
 
-        {/* Right Action: Sound Ambiance & Mobile Menu Trigger */}
-        <div className="flex items-center gap-4">
+        {/* Right Action: Sound Ambiance, Replay Intro & Mobile Menu Trigger */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              try {
+                sessionStorage.removeItem('crema_cinematic_intro_seen');
+              } catch {}
+              window.dispatchEvent(new CustomEvent('replay-crema-intro'));
+            }}
+            title="Rejouer l'introduction cinématique"
+            aria-label="Rejouer l'introduction cinématique"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-golden-caramel/40 bg-chocolate/50 hover:bg-chocolate/80 hover:border-golden-caramel px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-warm-crema/90 hover:text-milk-foam transition-all shadow-sm"
+          >
+            <Sparkles className="h-3 w-3 text-golden-caramel animate-pulse" />
+            <span>Intro</span>
+          </button>
+
           <SoundAmbiance />
 
           <button
@@ -119,9 +134,22 @@ export default function Navbar() {
             </button>
             <button
               onClick={() => scrollTo('craftsmanship')}
-              className="text-left py-2 hover:text-golden-caramel"
+              className="text-left py-2 border-b border-roasted-coffee/40 hover:text-golden-caramel"
             >
               Heritage & Science
+            </button>
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                try {
+                  sessionStorage.removeItem('crema_cinematic_intro_seen');
+                } catch {}
+                window.dispatchEvent(new CustomEvent('replay-crema-intro'));
+              }}
+              className="text-left py-2 text-golden-caramel flex items-center gap-2"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Rejouer l&apos;Introduction</span>
             </button>
           </nav>
         </div>
