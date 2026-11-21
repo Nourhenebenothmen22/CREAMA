@@ -5,9 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 export default function CinematicIntro() {
   const [isVisible, setIsVisible] = useState(true);
-  const [progress, setProgress] = useState(0);
+  const [impactTriggered, setImpactTriggered] = useState(false);
 
-  // Skip handler
+  // Skip / complete handler
   const handleComplete = useCallback(() => {
     setIsVisible(false);
   }, []);
@@ -23,7 +23,7 @@ export default function CinematicIntro() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleComplete]);
 
-  // Lock body scroll while intro is visible
+  // Lock body scroll while intro is running
   useEffect(() => {
     if (isVisible) {
       document.body.style.overflow = 'hidden';
@@ -35,82 +35,65 @@ export default function CinematicIntro() {
     };
   }, [isVisible]);
 
-  // Smooth realistic counter (0% to 100% in ~2.0s)
+  // Sequence timing: Droplet falls (0 -> 1.1s), Impact ripple triggers at 1.1s, auto-dismiss at 3.6s
   useEffect(() => {
     if (!isVisible) return;
 
-    const startTime = performance.now();
-    const duration = 2100; // ms
+    // Trigger impact ripples at 1100ms
+    const impactTimer = setTimeout(() => {
+      setImpactTriggered(true);
+    }, 1100);
 
-    let animationFrameId: number;
+    // Auto dismiss after 3600ms total
+    const dismissTimer = setTimeout(() => {
+      handleComplete();
+    }, 3600);
 
-    const updateCounter = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progressRatio = Math.min(elapsed / duration, 1);
-      
-      // Luxury ease-out curve
-      const easedProgress = Math.floor(
-        (1 - Math.pow(1 - progressRatio, 3)) * 100
-      );
-
-      setProgress(easedProgress);
-
-      if (progressRatio < 1) {
-        animationFrameId = requestAnimationFrame(updateCounter);
-      } else {
-        // Auto-dismiss after dramatic pause
-        const dismissTimer = setTimeout(() => {
-          handleComplete();
-        }, 1100);
-        return () => clearTimeout(dismissTimer);
-      }
+    return () => {
+      clearTimeout(impactTimer);
+      clearTimeout(dismissTimer);
     };
-
-    animationFrameId = requestAnimationFrame(updateCounter);
-
-    return () => cancelAnimationFrame(animationFrameId);
   }, [isVisible, handleComplete]);
 
   return (
     <AnimatePresence mode="wait">
       {isVisible && (
         <motion.div
-          key="cinematic-intro"
+          key="thermal-drop-intro"
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
             transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] },
           }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-[#100504] text-milk-foam px-6 py-8 sm:py-12 select-none overflow-hidden"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-[#0E0504] text-milk-foam px-6 py-8 sm:py-12 select-none overflow-hidden cursor-pointer"
           onClick={handleComplete}
           role="dialog"
-          aria-label="Cinematic introduction"
+          aria-label="Cinematic thermal drop introduction"
         >
-          {/* Deep Ambient Chiaroscuro Radial Glow */}
+          {/* Ambient Warm Atmosphere & Deep Radial Vignette */}
           <div className="absolute inset-0 pointer-events-none">
             <motion.div
-              initial={{ scale: 0.6, opacity: 0 }}
               animate={{
-                scale: [0.8, 1.2, 1],
-                opacity: [0.15, 0.35, 0.25],
+                scale: impactTriggered ? [1, 1.4, 1.2] : 1,
+                opacity: impactTriggered ? [0.2, 0.45, 0.3] : 0.15,
               }}
-              transition={{ duration: 3, ease: 'easeInOut' }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] sm:w-[900px] h-[650px] sm:h-[900px] bg-[radial-gradient(circle,rgba(204,151,94,0.22)_0%,rgba(16,5,4,0)_70%)] blur-[100px] rounded-full"
+              transition={{ duration: 2, ease: 'easeOut' }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] sm:w-[1000px] h-[700px] sm:h-[1000px] bg-[radial-gradient(circle,rgba(204,151,94,0.25)_0%,rgba(14,5,4,0)_70%)] blur-[120px] rounded-full"
             />
-            {/* Subtle background grain grid */}
-            <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#DFBB87_1px,transparent_1px)] [background-size:24px_24px]" />
+            {/* Fine grain overlay */}
+            <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#DFBB87_1px,transparent_1px)] [background-size:28px_28px]" />
           </div>
 
-          {/* Top Bar: Minimalist Atelier Header & Skip Button */}
+          {/* Top Header: Atelier Badge & Skip Pill */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative z-10 w-full max-w-6xl mx-auto flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-golden-caramel/70"
+            className="relative z-20 w-full max-w-6xl mx-auto flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-golden-caramel/70"
           >
             <div className="flex items-center gap-2.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-ping" />
-              <span>CREMA ATELIER • EST. 2026</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-pulse" />
+              <span>CREMA SENSORY LAB • 9.2 BAR</span>
             </div>
 
             <button
@@ -119,190 +102,207 @@ export default function CinematicIntro() {
                 handleComplete();
               }}
               aria-label="Skip intro"
-              className="group flex items-center gap-2 px-3 py-1 rounded-full border border-golden-caramel/25 bg-chocolate/40 text-warm-crema/60 hover:text-golden-caramel hover:border-golden-caramel/50 transition-all backdrop-blur-md"
+              className="group flex items-center gap-2 px-3.5 py-1 rounded-full border border-golden-caramel/30 bg-chocolate/40 text-warm-crema/70 hover:text-golden-caramel hover:border-golden-caramel/60 transition-all backdrop-blur-md"
             >
-              <span className="text-[9px] text-golden-caramel/70 group-hover:text-golden-caramel">ESC</span>
+              <span className="text-[9px] text-golden-caramel/80 group-hover:text-golden-caramel">ESC</span>
               <span>SKIP</span>
             </button>
           </motion.div>
 
           {/* ================================================================= */}
-          {/* CENTER: THE GOLDEN MONOGRAM BLOOM & TYPOGRAPHIC REVEAL            */}
+          {/* CENTER: THE FALLING THERMAL DROPLET & CONCENTRIC GOLDEN RIPPLE    */}
           {/* ================================================================= */}
-          <div className="relative z-10 flex flex-col items-center justify-center my-auto">
-            {/* Blooming Golden Emblem */}
-            <div className="relative w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center mb-8">
-              {/* Outer Pulsing Golden Rings */}
-              <motion.div
-                initial={{ scale: 0.3, opacity: 0 }}
-                animate={{
-                  scale: [0.8, 1.4, 1.1],
-                  opacity: [0, 0.6, 0.2],
-                }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-0 rounded-full border border-golden-caramel/30"
-              />
-              <motion.div
-                initial={{ scale: 0.2, opacity: 0 }}
-                animate={{
-                  scale: [0.6, 1.8, 1.3],
-                  opacity: [0, 0.4, 0],
-                }}
-                transition={{ duration: 2.5, delay: 0.4, repeat: Infinity, ease: 'easeOut' }}
-                className="absolute inset-0 rounded-full border border-golden-caramel/20"
-              />
-
-              {/* The SVG Emblem: Liquid Gold Vector Bloom */}
-              <svg
-                viewBox="0 0 100 100"
-                className="w-full h-full drop-shadow-[0_0_25px_rgba(204,151,94,0.5)]"
-                fill="none"
-              >
-                {/* Perfect Outer Circle Draw */}
-                <motion.circle
-                  cx="50"
-                  cy="50"
-                  r="45"
-                  stroke="#DFBB87"
-                  strokeWidth="1.2"
-                  strokeDasharray="283"
-                  initial={{ strokeDashoffset: 283 }}
-                  animate={{ strokeDashoffset: 0 }}
-                  transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
-                />
-
-                {/* Inner Concentric Fine Ring */}
-                <motion.circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  stroke="#CC975E"
-                  strokeWidth="0.8"
-                  strokeDasharray="238"
-                  initial={{ strokeDashoffset: 238, rotate: -90 }}
-                  animate={{ strokeDashoffset: 0, rotate: 0 }}
-                  transition={{ duration: 2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                />
-
-                {/* Geometric Coffee Bean Silhouette & Crema Droplet */}
-                <motion.path
-                  d="M50 22 C65 22 72 35 72 50 C72 65 65 78 50 78 C35 78 28 65 28 50 C28 35 35 22 50 22 Z"
-                  stroke="#EEDDB7"
-                  strokeWidth="1.2"
-                  strokeDasharray="180"
-                  initial={{ strokeDashoffset: 180 }}
-                  animate={{ strokeDashoffset: 0 }}
-                  transition={{ duration: 1.9, delay: 0.3, ease: 'easeOut' }}
-                />
-
-                {/* The S-Curve Natural Crema Seam */}
-                <motion.path
-                  d="M50 25 C56 38 42 62 50 75"
-                  stroke="#DFBB87"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeDasharray="60"
-                  initial={{ strokeDashoffset: 60 }}
-                  animate={{ strokeDashoffset: 0 }}
-                  transition={{ duration: 1.6, delay: 0.6, ease: 'easeInOut' }}
-                />
-
-                {/* Central Glistening Golden Ember */}
-                <motion.circle
-                  cx="50"
-                  cy="50"
-                  r="2.5"
-                  fill="#FFF3D6"
-                  initial={{ scale: 0, opacity: 0 }}
+          <div className="relative z-10 flex flex-col items-center justify-center my-auto w-full max-w-2xl">
+            {/* Physics Stage Area */}
+            <div className="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+              {/* 1. The Falling Golden Droplet (0.0s -> 1.1s) */}
+              {!impactTriggered && (
+                <motion.div
+                  initial={{ y: -160, scaleY: 1.3, scaleX: 0.8, opacity: 0 }}
                   animate={{
-                    scale: [0, 1.8, 1],
-                    opacity: [0, 1, 0.8],
+                    y: 0,
+                    scaleY: [1.3, 1.15, 0.5],
+                    scaleX: [0.8, 0.9, 1.6],
+                    opacity: [0, 1, 1],
                   }}
-                  transition={{ duration: 1, delay: 0.8 }}
-                />
-              </svg>
-            </div>
-
-            {/* Kinetic Letterforms: C • R • E • M • A */}
-            <div className="flex items-center justify-center gap-2 sm:gap-4 overflow-hidden mb-4">
-              {'CREMA'.split('').map((letter, index) => (
-                <motion.span
-                  key={index}
-                  initial={{ y: 40, opacity: 0, filter: 'blur(8px)' }}
-                  animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
                   transition={{
-                    duration: 1,
-                    delay: 0.7 + index * 0.12,
-                    ease: [0.16, 1, 0.3, 1],
+                    duration: 1.1,
+                    ease: [0.32, 0, 0.67, 0], // Natural gravitational acceleration
                   }}
-                  className="font-serif text-4xl sm:text-6xl md:text-7xl font-normal tracking-[0.2em] bg-gradient-to-b from-[#FFF5E1] via-[#EEDDB7] to-[#CC975E] bg-clip-text text-transparent drop-shadow-[0_2px_15px_rgba(204,151,94,0.3)]"
+                  className="absolute z-20 flex flex-col items-center"
                 >
-                  {letter}
-                </motion.span>
-              ))}
-            </div>
+                  {/* Viscous Droplet Vector with Internal Specular Sheen */}
+                  <svg width="28" height="42" viewBox="0 0 28 42" fill="none">
+                    <defs>
+                      <linearGradient id="dropGold" x1="14" y1="0" x2="14" y2="42" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#FFF3D6" />
+                        <stop offset="35%" stopColor="#DFBB87" />
+                        <stop offset="85%" stopColor="#CC975E" />
+                        <stop offset="100%" stopColor="#7E3A1A" />
+                      </linearGradient>
+                      <radialGradient id="dropHighlight" cx="30%" cy="30%" r="40%">
+                        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
+                        <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    {/* Organic Teardrop Silhouette */}
+                    <path
+                      d="M14 0C14 0 0 18 0 28C0 35.732 6.26801 42 14 42C21.732 42 28 35.732 28 28C28 18 14 0 14 0Z"
+                      fill="url(#dropGold)"
+                    />
+                    {/* Surface Specular Highlight */}
+                    <ellipse cx="10" cy="24" rx="4" ry="6" fill="url(#dropHighlight)" />
+                  </svg>
+                </motion.div>
+              )}
 
-            {/* Sensual Editorial Whisper */}
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 1.5, ease: 'easeOut' }}
-              className="font-serif text-sm sm:text-base md:text-lg italic font-light text-warm-crema/80 tracking-widest text-center"
-            >
-              Every Drop Tells a Story.
-            </motion.p>
+              {/* 2. Concentric Golden Shockwave Ripples (Triggered at 1.1s) */}
+              {impactTriggered && (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  {/* Central Radiant Flash on Impact */}
+                  <motion.div
+                    initial={{ scale: 0.2, opacity: 1 }}
+                    animate={{ scale: [0.2, 1.8, 0], opacity: [1, 0.8, 0] }}
+                    transition={{ duration: 0.7, ease: 'easeOut' }}
+                    className="absolute w-12 h-12 rounded-full bg-gradient-to-r from-[#FFF3D6] to-[#DFBB87] blur-[6px]"
+                  />
+
+                  {/* Concentric Golden Wave 1 (Fast & Crisp) */}
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0.9, borderWidth: '3px' }}
+                    animate={{
+                      scale: [0, 2.6],
+                      opacity: [0.9, 0],
+                      borderWidth: ['3px', '0.5px'],
+                    }}
+                    transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute w-28 h-28 rounded-full border border-golden-caramel shadow-[0_0_20px_rgba(223,187,135,0.6)]"
+                  />
+
+                  {/* Concentric Golden Wave 2 (Expansive Body) */}
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0.75, borderWidth: '2.5px' }}
+                    animate={{
+                      scale: [0, 4.2],
+                      opacity: [0.75, 0],
+                      borderWidth: ['2.5px', '0.5px'],
+                    }}
+                    transition={{ duration: 2.1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute w-28 h-28 rounded-full border border-warm-crema shadow-[0_0_30px_rgba(204,151,94,0.4)]"
+                  />
+
+                  {/* Concentric Golden Wave 3 (Wide Horizon) */}
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0.6, borderWidth: '2px' }}
+                    animate={{
+                      scale: [0, 6.0],
+                      opacity: [0.6, 0],
+                      borderWidth: ['2px', '0.2px'],
+                    }}
+                    transition={{ duration: 2.4, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute w-28 h-28 rounded-full border border-golden-caramel/60"
+                  />
+
+                  {/* Micro-Droplets Scattering at Impact */}
+                  {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => {
+                    const rad = (angle * Math.PI) / 180;
+                    const distance = 45 + (i % 2) * 15;
+                    const x = Math.cos(rad) * distance;
+                    const y = Math.sin(rad) * distance;
+
+                    return (
+                      <motion.div
+                        key={i}
+                        initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
+                        animate={{
+                          x,
+                          y,
+                          scale: [0, 1, 0],
+                          opacity: [1, 0.8, 0],
+                        }}
+                        transition={{
+                          duration: 0.8,
+                          delay: 0.05,
+                          ease: 'easeOut',
+                        }}
+                        className="absolute h-1.5 w-1.5 rounded-full bg-[#FFF3D6] shadow-[0_0_8px_#DFBB87]"
+                      />
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* 3. The Grand Typographic Awakening: C • R • E • M • A */}
+              {impactTriggered && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center z-30">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.85, filter: 'blur(10px)' }}
+                    animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                    transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex items-center justify-center gap-2 sm:gap-4 overflow-hidden mb-3"
+                  >
+                    {'CREMA'.split('').map((char, index) => (
+                      <motion.span
+                        key={index}
+                        initial={{ y: 25, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{
+                          duration: 0.8,
+                          delay: 0.15 + index * 0.08,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className="font-serif text-5xl sm:text-7xl md:text-8xl font-normal tracking-[0.25em] bg-gradient-to-b from-[#FFF5E1] via-[#EEDDB7] to-[#CC975E] bg-clip-text text-transparent drop-shadow-[0_4px_25px_rgba(204,151,94,0.4)]"
+                      >
+                        {char}
+                      </motion.span>
+                    ))}
+                  </motion.div>
+
+                  {/* Sensual Whisper */}
+                  <motion.p
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.6, ease: 'easeOut' }}
+                    className="font-serif text-sm sm:text-lg italic font-light text-warm-crema/85 tracking-widest drop-shadow"
+                  >
+                    Every Drop Tells a Story.
+                  </motion.p>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* ================================================================= */}
-          {/* BOTTOM BAR: DIGITAL COUNTER & KINETIC PROGRESS HAIRLINE           */}
+          {/* BOTTOM BAR: SENSUAL DISPATCH & MINIMALIST FOOTNOTE                */}
           {/* ================================================================= */}
-          <div className="relative z-10 w-full max-w-xs mx-auto flex flex-col items-center">
-            {/* The Percentage Counter */}
-            <div className="flex items-baseline justify-center gap-1 font-mono text-golden-caramel text-xs tracking-[0.25em] mb-2.5">
-              <span className="font-semibold text-milk-foam">{progress.toString().padStart(2, '0')}</span>
-              <span className="text-[10px] text-warm-crema/60">%</span>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+            className="relative z-20 w-full max-w-xs mx-auto flex flex-col items-center"
+          >
+            <div className="flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.25em] text-warm-crema/50">
+              <span>93.5°C EXTRACTION</span>
+              <span className="h-1 w-1 rounded-full bg-golden-caramel" />
+              <span>PID THERMAL SYNC</span>
             </div>
 
-            {/* Hairline Golden Progress Bar */}
-            <div className="w-full h-[1.5px] bg-roasted-coffee/40 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-burnt-caramel via-golden-caramel to-[#FFF3D6] shadow-[0_0_10px_#DFBB87]"
-                style={{ width: `${progress}%` }}
-                transition={{ ease: 'linear' }}
-              />
-            </div>
-
-            {/* Subtle Guidance Note */}
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.6 }}
-              transition={{ delay: 1.2, duration: 0.8 }}
-              className="mt-3 font-mono text-[9px] uppercase tracking-[0.2em] text-warm-crema/40"
-            >
+            <span className="mt-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-golden-caramel/60 hover:text-golden-caramel transition-colors">
               Click anywhere to enter
-            </motion.span>
-          </div>
+            </span>
+          </motion.div>
 
           {/* ================================================================= */}
-          {/* HAUTE COUTURE DUAL-CURTAIN SHUTTER REVEAL (Exit Animation)        */}
+          {/* HAUTE COUTURE IRIS LIGHT EXPANSION (Exit Transition)              */}
           {/* ================================================================= */}
-          {/* Top Curtain */}
           <motion.div
-            initial={{ y: '0%' }}
+            initial={{ scale: 0, opacity: 0 }}
             exit={{
-              y: '-100%',
-              transition: { duration: 1, ease: [0.76, 0, 0.24, 1] },
+              scale: [0, 4.5],
+              opacity: [0, 0.85, 0],
+              transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] },
             }}
-            className="absolute top-0 left-0 right-0 h-1/2 bg-[#120705] pointer-events-none -z-10 border-b border-golden-caramel/30"
-          />
-          {/* Bottom Curtain */}
-          <motion.div
-            initial={{ y: '0%' }}
-            exit={{
-              y: '100%',
-              transition: { duration: 1, ease: [0.76, 0, 0.24, 1] },
-            }}
-            className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#120705] pointer-events-none -z-10 border-t border-golden-caramel/30"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] rounded-full bg-gradient-to-r from-golden-caramel/30 via-warm-crema/20 to-transparent blur-[60px] pointer-events-none -z-10"
           />
         </motion.div>
       )}
