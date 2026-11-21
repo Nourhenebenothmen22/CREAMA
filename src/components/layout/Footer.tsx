@@ -153,7 +153,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright, Designer Attribution & Disclaimer */}
+        {/* Bottom Copyright & Designer Attribution */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-warm-crema/70 border-t border-roasted-coffee/30 mt-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-center sm:text-left">
             <p>© {new Date().getFullYear()} CREMA. All rights reserved.</p>
@@ -163,7 +163,7 @@ export default function Footer() {
             </p>
           </div>
           <p className="text-center sm:text-right text-warm-crema/50">
-            Curated in TND (Tunisian Dinar) • Demonstrative pricing configuration.
+            Artisanal Roastery & Sensory Atelier
           </p>
         </div>
       </div>
