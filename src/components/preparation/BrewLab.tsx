@@ -1,28 +1,20 @@
 'use client';
 
-import { useState, useEffect, useRef, useId, useCallback } from 'react';
+import { useRef } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
   Thermometer,
   Clock,
   Gauge,
   Layers,
   Sparkles,
-  ArrowRight,
-  ArrowLeft,
   Flame,
   CheckCircle2,
-  Maximize2,
+  ChevronDown,
 } from 'lucide-react';
 
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
-interface BrewingStage {
+interface StageData {
   id: number;
   stageNumber: string;
   title: string;
@@ -35,8 +27,9 @@ interface BrewingStage {
   pressure: string;
   parameterName: string;
   parameterValue: string;
-  statusLabel: string;
   thermalZone: string;
+  statusBadge: string;
+  curveActiveIndex: number;
   anatomyTitle: string;
   anatomyLayers: {
     name: string;
@@ -46,14 +39,14 @@ interface BrewingStage {
   }[];
 }
 
-const BREWING_STAGES: BrewingStage[] = [
+const VERTICAL_STAGES: StageData[] = [
   {
-    id: 0,
+    id: 1,
     stageNumber: '01',
     title: 'Precision Micro-Grinding',
     subtitle: 'Cellular Particle Calibration',
     description:
-      'High-altitude roasted beans enter hardened conical titanium burrs. The grinding process creates a calibrated bimodal particle distribution (220–250 µm) that unlocks peak aromatic surface area while eliminating bitter microscopic fines.',
+      'High-altitude roasted beans enter hardened conical titanium burrs. The grinding process creates a calibrated bimodal particle distribution (220–250 µm) that maximizes aromatic surface area while preventing astringent microscopic fines.',
     image: '/images/scenes/grinding.jpg',
     temperatureC: 22,
     temperatureF: 71.6,
@@ -61,22 +54,23 @@ const BREWING_STAGES: BrewingStage[] = [
     pressure: '1.0 Bar (Atmospheric)',
     parameterName: 'Burr Calibration',
     parameterValue: '240 µm Particle Metric',
-    statusLabel: 'Puck Formation & Level Tamp',
     thermalZone: 'Ambient Room Temp',
+    statusBadge: 'Puck Formation & Level Tamp',
+    curveActiveIndex: 0,
     anatomyTitle: 'Coffee Matrix Anatomy',
     anatomyLayers: [
-      { name: 'Ground Bean Core Particles', percentage: 65, description: 'Uniform 240 µm micro-granules', color: '#662C18' },
+      { name: 'Ground Core Particles', percentage: 65, description: 'Uniform 240 µm micro-granules', color: '#662C18' },
       { name: 'Trapped CO2 & Volatiles', percentage: 25, description: 'Freshly degassed roast bouquet', color: '#B16E3B' },
       { name: 'Inter-Particle Void Matrix', percentage: 10, description: 'Pores for hydraulic water ingress', color: '#DFBB87' },
     ],
   },
   {
-    id: 1,
+    id: 2,
     stageNumber: '02',
     title: '9.2 Bar Hydraulic Extraction',
     subtitle: 'Oil Emulsification & Crema Birth',
     description:
-      'Purified water at 93.5°C is forced through the tamped puck under 9.2 bars of saturated pressure. Lipids, melanoidins, and soluble aromatics emulsify into a golden, hazelnut-hued liquid stream — the birth of pure espresso crema.',
+      'Purified water at 93.5°C is forced through the compacted puck under 9.2 bars of saturated hydraulic pressure. Lipids, melanoidins, and soluble aromatics emulsify into a golden, hazelnut-hued liquid stream — the birth of pure espresso crema.',
     image: '/images/scenes/extraction.jpg',
     temperatureC: 93.5,
     temperatureF: 200.3,
@@ -84,8 +78,9 @@ const BREWING_STAGES: BrewingStage[] = [
     pressure: '9.2 Bars Saturated',
     parameterName: 'PID Water Temp',
     parameterValue: '93.5°C ±0.2°C',
-    statusLabel: 'Tiger-Stripe Flow Active',
     thermalZone: 'Peak Extraction Heat',
+    statusBadge: 'Tiger-Stripe Flow Active',
+    curveActiveIndex: 1,
     anatomyTitle: 'Extraction Stream Anatomy',
     anatomyLayers: [
       { name: 'Emulsified Crema Lipids', percentage: 38, description: 'Micro-bubbles & golden coffee oils', color: '#CC975E' },
@@ -94,7 +89,7 @@ const BREWING_STAGES: BrewingStage[] = [
     ],
   },
   {
-    id: 2,
+    id: 3,
     stageNumber: '03',
     title: 'Hydro-Thermal Milk Aeration',
     subtitle: 'Lactose Sweetness Activation',
@@ -107,8 +102,9 @@ const BREWING_STAGES: BrewingStage[] = [
     pressure: '1.4 Bar Steam Wand',
     parameterName: 'Micro-Steam Temp',
     parameterValue: '64.0°C Peak Lactose',
-    statusLabel: 'Wet-Paint Microfoam Texture',
     thermalZone: 'Denaturation Optimum',
+    statusBadge: 'Wet-Paint Microfoam Texture',
+    curveActiveIndex: 2,
     anatomyTitle: 'Microfoam Emulsion Anatomy',
     anatomyLayers: [
       { name: 'Liquid Steamed Milk Body', percentage: 55, description: 'Heated to natural sweetness peak', color: '#EEDDB7' },
@@ -117,7 +113,7 @@ const BREWING_STAGES: BrewingStage[] = [
     ],
   },
   {
-    id: 3,
+    id: 4,
     stageNumber: '04',
     title: 'The Symmetrical Pour',
     subtitle: 'Crema Displacement & Latte Art',
@@ -130,8 +126,9 @@ const BREWING_STAGES: BrewingStage[] = [
     pressure: 'Gravity & Wrist Kinetic',
     parameterName: 'Spout Elevation',
     parameterValue: '4 mm Close Horizon',
-    statusLabel: 'Symmetrical Pattern Bloom',
     thermalZone: 'Equilibrium Heat',
+    statusBadge: 'Symmetrical Pattern Bloom',
+    curveActiveIndex: 3,
     anatomyTitle: 'Latte Art Boundary Anatomy',
     anatomyLayers: [
       { name: 'Elastic Crema Canvas', percentage: 40, description: 'Viscoelastic golden boundary layer', color: '#914B25' },
@@ -140,7 +137,7 @@ const BREWING_STAGES: BrewingStage[] = [
     ],
   },
   {
-    id: 4,
+    id: 5,
     stageNumber: '05',
     title: 'The Sensory Culmination',
     subtitle: 'The Perfect Harmonized Cup',
@@ -153,8 +150,9 @@ const BREWING_STAGES: BrewingStage[] = [
     pressure: 'Atmospheric Resting',
     parameterName: 'Serving Equilibrium',
     parameterValue: '100% Balanced Profile',
-    statusLabel: 'Artisanal Perfection Achieved',
     thermalZone: 'Optimal Tasting Temp',
+    statusBadge: 'Artisanal Perfection Achieved',
+    curveActiveIndex: 4,
     anatomyTitle: 'Finished Vessel Stratification',
     anatomyLayers: [
       { name: 'Velvety Microfoam Crown', percentage: 33, description: 'Dense aromatic golden insulation', color: '#DFBB87' },
@@ -164,439 +162,444 @@ const BREWING_STAGES: BrewingStage[] = [
   },
 ];
 
-// Normalized coordinates for the 5 stages on the SVG temperature curve (width: 500, height: 160)
-// Points correspond to: [Grind (22C), Extraction (93.5C), Milk (64C), Pour (65C), Serve (60C)]
-// y-scale: 20C -> y=140, 100C -> y=20
+// 5 Points along the temperature curve: (22C, 93.5C, 64C, 65C, 60C)
 const CURVE_POINTS = [
-  { x: 45, y: 136, temp: 22 },
-  { x: 155, y: 26, temp: 93.5 },
-  { x: 275, y: 72, temp: 64 },
-  { x: 385, y: 70, temp: 65 },
-  { x: 465, y: 78, temp: 60 },
+  { x: 30, y: 110, temp: 22 },
+  { x: 105, y: 22, temp: 93.5 },
+  { x: 180, y: 62, temp: 64 },
+  { x: 255, y: 60, temp: 65 },
+  { x: 310, y: 68, temp: 60 },
 ];
 
 export default function BrewLab() {
-  const [activeStageIndex, setActiveStageIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLDivElement | null>(null);
-  const gradientId = useId();
 
-  const currentStage = BREWING_STAGES[activeStageIndex];
-  const currentPoint = CURVE_POINTS[activeStageIndex];
+  // Scroll Progress along the entire section to animate the central vertical spinal conduit
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 80%', 'end 90%'],
+  });
 
-  // GSAP ScrollTrigger Integration for smooth scroll-driven stage progression
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 80,
+    damping: 20,
+    restDelta: 0.001,
+  });
 
-    // Check for reduced motion preference
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    const element = triggerRef.current;
-    if (!element) return;
-
-    // Pin timeline on desktop (width >= 1024px)
-    const isDesktop = window.innerWidth >= 1024;
-    if (!isDesktop) return;
-
-    const scrollTrigger = ScrollTrigger.create({
-      trigger: element,
-      start: 'top top',
-      end: '+=250%',
-      pin: true,
-      scrub: 0.8,
-      anticipatePin: 1,
-      onUpdate: (self) => {
-        // Map 0 -> 1 progress smoothly across the 5 stages
-        const stageIndex = Math.min(
-          BREWING_STAGES.length - 1,
-          Math.floor(self.progress * BREWING_STAGES.length)
-        );
-        setActiveStageIndex(stageIndex);
-      },
-    });
-
-    return () => {
-      scrollTrigger.kill();
-    };
-  }, []);
-
-  // Keyboard navigation for accessible timeline jumping
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        setActiveStageIndex((prev) => Math.min(BREWING_STAGES.length - 1, prev + 1));
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        setActiveStageIndex((prev) => Math.max(0, prev - 1));
-      }
-    },
-    []
-  );
+  const lineHeight = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
 
   return (
     <section
       id="brew-lab"
-      ref={triggerRef}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-      aria-label="Interactive Brewing Timeline"
-      className="relative min-h-screen w-full bg-espresso text-milk-foam py-24 lg:py-28 px-6 md:px-12 lg:px-20 border-t border-roasted-coffee/30 overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-golden-caramel/40"
+      ref={containerRef}
+      className="relative w-full bg-espresso text-milk-foam py-28 md:py-36 px-6 md:px-12 lg:px-20 border-t border-roasted-coffee/30 overflow-hidden"
     >
-      {/* Cinematic Ambient Atmosphere & Volumetric Lighting */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-[650px] h-[650px] bg-roasted-coffee/20 blur-[200px] rounded-full" />
-        <div className="absolute bottom-1/4 right-1/4 w-[550px] h-[550px] bg-golden-caramel/10 blur-[180px] rounded-full" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(37,15,12,0.85)_100%)]" />
-      </div>
+      {/* Smooth Living Ambient Background with Warm Glowing Radiance */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {/* Shifting warm ambient light blobs */}
+        <motion.div
+          animate={{
+            x: [0, 50, -40, 0],
+            y: [0, -60, 40, 0],
+            scale: [1, 1.15, 0.95, 1],
+          }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-1/4 -left-32 w-[650px] h-[650px] bg-roasted-coffee/25 blur-[180px] rounded-full"
+        />
+        <motion.div
+          animate={{
+            x: [0, -60, 40, 0],
+            y: [0, 50, -50, 0],
+            scale: [1, 1.2, 0.9, 1],
+          }}
+          transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
+          className="absolute top-2/3 -right-32 w-[600px] h-[600px] bg-golden-caramel/15 blur-[190px] rounded-full"
+        />
+        <motion.div
+          animate={{
+            y: [0, 40, -30, 0],
+            opacity: [0.1, 0.18, 0.12, 0.1],
+          }}
+          transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-1/2 left-1/3 w-[500px] h-[500px] bg-burnt-caramel/15 blur-[160px] rounded-full"
+        />
 
-      <div ref={containerRef} className="relative z-20 max-w-7xl mx-auto flex flex-col justify-between">
-        {/* 1. Master Section Editorial Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 lg:mb-16">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-golden-caramel/35 bg-chocolate/50 px-4 py-1.5 text-xs font-mono tracking-[0.25em] text-golden-caramel backdrop-blur-md mb-4 shadow-sm">
-            <Sparkles className="h-3.5 w-3.5 animate-pulse text-golden-caramel" />
-            <span>ARTISANAL CHRONOLOGY • 5 MASTER STAGES</span>
-          </div>
-
-          <h2 className="font-serif text-4xl sm:text-6xl md:text-7xl text-milk-foam font-normal tracking-tight">
-            The Interactive{' '}
-            <span className="italic text-warm-crema font-light">Brewing Timeline.</span>
-          </h2>
-
-          <p className="mt-4 text-warm-crema/85 font-light text-base sm:text-lg leading-relaxed">
-            Follow the chronological alchemy of coffee creation. Scroll through each artisanal stage to witness authentic macro extraction, thermal dynamics, and anatomical stratification.
-          </p>
+        {/* Ambient Steam Micro-particles rising smoothly in the background */}
+        <div className="absolute inset-0 opacity-40">
+          {[...Array(12)].map((_, i) => (
+            <motion.div
+              key={i}
+              initial={{ y: '100%', opacity: 0 }}
+              animate={{
+                y: '-20%',
+                opacity: [0, 0.6, 0.4, 0],
+                x: [(i % 2 === 0 ? -1 : 1) * (i * 12), (i % 2 === 0 ? 1 : -1) * (i * 20)],
+              }}
+              transition={{
+                duration: 14 + (i % 5) * 3,
+                repeat: Infinity,
+                delay: i * 1.5,
+                ease: 'linear',
+              }}
+              style={{
+                left: `${(i * 8.5) % 95}%`,
+                width: `${4 + (i % 3) * 3}px`,
+                height: `${4 + (i % 3) * 3}px`,
+              }}
+              className="absolute rounded-full bg-golden-caramel/40 blur-xs"
+            />
+          ))}
         </div>
 
-        {/* 2. Horizontal Conduit Stepper (Interactive & Scroll-Synchronized) */}
-        <div className="relative mb-12 overflow-x-auto pb-4 scrollbar-none">
-          <div className="relative flex items-center justify-between min-w-[720px] gap-2 bg-chocolate/40 border border-roasted-coffee/60 rounded-2xl p-2.5 backdrop-blur-xl">
-            {/* Background Conduit Connecting Line */}
-            <div className="absolute left-8 right-8 top-1/2 -translate-y-1/2 h-[2px] bg-roasted-coffee/50 pointer-events-none" />
-            <motion.div
-              className="absolute left-8 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-burnt-caramel via-golden-caramel to-milk-foam pointer-events-none transition-all duration-500"
-              style={{
-                width: `${(activeStageIndex / (BREWING_STAGES.length - 1)) * 90}%`,
-              }}
-            />
+        {/* Subtle radial vignette gradient to frame the center */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(37,15,12,0.85)_100%)]" />
+      </div>
 
-            {BREWING_STAGES.map((stage, idx) => {
-              const isActive = activeStageIndex === idx;
-              const isPast = activeStageIndex > idx;
+      <div className="relative z-20 max-w-7xl mx-auto">
+        {/* Section Master Header */}
+        <div className="text-center max-w-3xl mx-auto mb-20 md:mb-28">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="inline-flex items-center gap-2.5 rounded-full border border-golden-caramel/35 bg-chocolate/50 px-4 py-1.5 text-xs font-mono tracking-[0.25em] text-golden-caramel backdrop-blur-md mb-4 shadow-sm"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-golden-caramel animate-pulse" />
+            <span>VERTICAL ARTISANAL CHRONOLOGY</span>
+          </motion.div>
+
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="font-serif text-4xl sm:text-6xl md:text-7xl text-milk-foam font-normal tracking-tight"
+          >
+            The Vertical{' '}
+            <span className="italic text-warm-crema font-light">Brewing Timeline.</span>
+          </motion.h2>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="mt-4 text-warm-crema/85 font-light text-base sm:text-lg leading-relaxed"
+          >
+            Scroll down through each progressive transformation. Watch the central golden conduit ignite each stage with authentic macro visuals, thermal dynamics, and anatomical matter stratification.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="mt-8 flex justify-center items-center gap-2 text-golden-caramel/70 font-mono text-xs uppercase tracking-widest"
+          >
+            <span>Scroll to Explore</span>
+            <ChevronDown className="h-4 w-4 animate-bounce text-golden-caramel" />
+          </motion.div>
+        </div>
+
+        {/* The Vertical Interactive Storyline Container with Center Spinal Conduit */}
+        <div className="relative">
+          {/* Central Vertical Spinal Conduit Track (Desktop: Center; Mobile: Left side) */}
+          <div className="absolute left-4 sm:left-6 lg:left-1/2 top-0 bottom-0 -translate-x-1/2 w-[2px] bg-roasted-coffee/40">
+            {/* The Glowing Active Golden Liquid Conduit Line that fills on scroll */}
+            <motion.div
+              style={{ height: lineHeight }}
+              className="w-full bg-gradient-to-b from-burnt-caramel via-golden-caramel to-milk-foam shadow-[0_0_15px_rgba(204,151,94,0.6)]"
+            />
+          </div>
+
+          {/* 5 Chronological Stages mapped vertically */}
+          <div className="flex flex-col gap-24 sm:gap-32 lg:gap-40">
+            {VERTICAL_STAGES.map((stage, idx) => {
+              const isEven = idx % 2 === 0;
 
               return (
-                <button
+                <motion.div
                   key={stage.id}
-                  onClick={() => setActiveStageIndex(idx)}
-                  data-magnetic="true"
-                  className={`group relative z-10 flex-1 flex items-center gap-3 p-3 rounded-xl transition-all duration-300 text-left ${
-                    isActive
-                      ? 'bg-espresso/95 border border-golden-caramel shadow-[0_0_25px_rgba(204,151,94,0.25)] scale-[1.02]'
-                      : 'hover:bg-chocolate/60 border border-transparent opacity-80 hover:opacity-100'
-                  }`}
+                  initial={{ opacity: 0, y: 50 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.25 }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
                 >
-                  <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-full font-mono text-xs font-bold transition-all duration-300 ${
-                      isActive
-                        ? 'bg-gradient-to-br from-burnt-caramel to-golden-caramel text-espresso shadow-md'
-                        : isPast
-                        ? 'bg-roasted-coffee/90 text-golden-caramel border border-golden-caramel/40'
-                        : 'bg-espresso/80 text-warm-crema/60 border border-roasted-coffee/70'
-                    }`}
-                  >
-                    {isPast ? <CheckCircle2 className="h-4 w-4 text-golden-caramel" /> : stage.stageNumber}
+                  {/* Glowing Spinal Node Marker in the Center */}
+                  <div className="absolute left-4 sm:left-6 lg:left-1/2 -translate-x-1/2 -top-5 sm:-top-6 z-30 flex items-center justify-center">
+                    <motion.div
+                      whileHover={{ scale: 1.2 }}
+                      className="relative flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-espresso border-2 border-golden-caramel text-golden-caramel shadow-[0_0_25px_rgba(204,151,94,0.4)]"
+                    >
+                      <span className="font-mono text-xs sm:text-sm font-bold tracking-tight">
+                        {stage.stageNumber}
+                      </span>
+                      {/* Pulse Halo */}
+                      <span className="absolute -inset-1 rounded-full border border-golden-caramel/50 animate-ping opacity-40 pointer-events-none" />
+                    </motion.div>
                   </div>
 
-                  <div className="overflow-hidden">
-                    <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-golden-caramel">
-                      Stage {stage.stageNumber}
-                    </span>
-                    <span
-                      className={`block font-serif text-sm truncate transition-colors ${
-                        isActive ? 'text-milk-foam font-medium' : 'text-warm-crema/70'
-                      }`}
-                    >
-                      {stage.title}
-                    </span>
+                  {/* Desktop Layout: Alternating Left and Right Column for Luxury Editorial Rythm */}
+
+                  {/* LEFT BLOCK: When isEven, it's Editorial Text + Curve + Anatomy; When isOdd, it's Macro Visual */}
+                  <div
+                    className={`pl-12 sm:pl-16 lg:pl-0 lg:col-span-6 ${
+                      isEven ? 'lg:pr-8 lg:text-right' : 'lg:order-2 lg:pl-8 lg:text-left'
+                    }`}
+                  >
+                    {isEven ? (
+                      /* Editorial Narrative, Dynamic Thermal Curve & Anatomical Stratification */
+                      <EditorialCard stage={stage} isEven={isEven} />
+                    ) : (
+                      /* Macro Visual Window with Barista Badges */
+                      <MacroVisualCard stage={stage} />
+                    )}
                   </div>
-                </button>
+
+                  {/* RIGHT BLOCK: When isEven, it's Macro Visual; When isOdd, it's Editorial Text + Curve + Anatomy */}
+                  <div
+                    className={`pl-12 sm:pl-16 lg:pl-0 lg:col-span-6 ${
+                      isEven ? 'lg:pl-8 lg:text-left' : 'lg:order-1 lg:pr-8 lg:text-right'
+                    }`}
+                  >
+                    {isEven ? (
+                      /* Macro Visual Window with Barista Badges */
+                      <MacroVisualCard stage={stage} />
+                    ) : (
+                      /* Editorial Narrative, Dynamic Thermal Curve & Anatomical Stratification */
+                      <EditorialCard stage={stage} isEven={isEven} />
+                    )}
+                  </div>
+                </motion.div>
               );
             })}
           </div>
         </div>
 
-        {/* 3. The Grand Timeline Atelier Grid */}
-        <div className="relative rounded-3xl border border-golden-caramel/35 bg-gradient-to-b from-[#260F0C] to-[#1A0B09] backdrop-blur-2xl p-6 sm:p-10 lg:p-12 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Left Column (Editorial Narrative, Animated Thermal Curve & Anatomical Cutaway) */}
-            <div className="lg:col-span-6 flex flex-col justify-between">
-              <div>
-                {/* Stage Watermark & Eyebrow */}
-                <div className="flex items-center justify-between mb-4 border-b border-roasted-coffee/40 pb-4">
-                  <div className="flex items-center gap-2 font-mono text-xs text-golden-caramel uppercase tracking-[0.25em]">
-                    <span className="h-2 w-2 rounded-full bg-golden-caramel animate-ping" />
-                    <span>Stage {currentStage.stageNumber} of 05</span>
-                    <span>•</span>
-                    <span className="text-warm-crema/75">{currentStage.thermalZone}</span>
-                  </div>
+        {/* Section Footer: Masterclass Quote & Completion Seal */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="mt-32 sm:mt-40 text-center max-w-2xl mx-auto rounded-3xl border border-golden-caramel/40 bg-gradient-to-b from-[#2D120D] to-espresso p-8 sm:p-12 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+        >
+          <div className="h-12 w-12 rounded-full border border-golden-caramel/50 flex items-center justify-center mx-auto mb-5 bg-chocolate/60 text-golden-caramel shadow-[0_0_20px_rgba(204,151,94,0.3)]">
+            <CheckCircle2 className="h-6 w-6 text-golden-caramel" />
+          </div>
 
-                  <span className="font-serif text-5xl sm:text-6xl text-roasted-coffee/35 font-bold select-none leading-none">
-                    {currentStage.stageNumber}
-                  </span>
-                </div>
+          <span className="font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel block mb-2">
+            RITUEL D&apos;EXTRACTION PARFAIT
+          </span>
 
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentStage.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -16 }}
-                    transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <span className="block font-mono text-xs uppercase tracking-[0.2em] text-golden-caramel mb-1">
-                      {currentStage.subtitle}
-                    </span>
-                    <h3 className="font-serif text-3xl sm:text-4xl text-milk-foam font-normal mb-4">
-                      {currentStage.title}
-                    </h3>
+          <h3 className="font-serif text-3xl sm:text-4xl text-milk-foam font-normal mb-3">
+            &ldquo;Crafted with Passion. Served with Perfection.&rdquo;
+          </h3>
 
-                    <p className="text-warm-crema/90 text-base sm:text-lg leading-relaxed font-light mb-6">
-                      {currentStage.description}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
+          <p className="text-warm-crema/80 font-light text-sm sm:text-base leading-relaxed">
+            De la mouture micrométrique jusqu&apos;à la dernière volute de mousse dorée, chaque tasse CREMA est une symphonie de température, de pression et de savoir-faire.
+          </p>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
 
-                {/* Animated Temperature Curve & Thermal Dynamics Panel */}
-                <div className="rounded-2xl border border-roasted-coffee/70 bg-chocolate/30 p-5 mb-6 backdrop-blur-md">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2 font-mono text-xs text-golden-caramel uppercase tracking-widest">
-                      <Thermometer className="h-4 w-4 text-golden-caramel" />
-                      <span>Dynamic Thermal Extraction Curve</span>
-                    </div>
+// ----------------------------------------------------------------------
+// SUB-COMPONENT: Editorial Card (Text + Animated Temperature Curve + Liquid Anatomy)
+// ----------------------------------------------------------------------
+function EditorialCard({ stage, isEven }: { stage: StageData; isEven: boolean }) {
+  const currentPoint = CURVE_POINTS[stage.curveActiveIndex];
 
-                    <div className="flex items-center gap-2 font-mono text-xs text-milk-foam bg-espresso/80 border border-golden-caramel/40 px-2.5 py-1 rounded-full">
-                      <Flame className="h-3 w-3 text-golden-caramel" />
-                      <span className="font-bold">{currentStage.temperatureC}°C</span>
-                      <span className="text-warm-crema/60 font-light">({currentStage.temperatureF}°F)</span>
-                    </div>
-                  </div>
+  return (
+    <div className="rounded-3xl border border-golden-caramel/30 bg-chocolate/40 p-6 sm:p-8 backdrop-blur-xl shadow-[0_20px_45px_rgba(0,0,0,0.7)] transition-all hover:border-golden-caramel/50">
+      {/* Eyebrow & Stage Number Tag */}
+      <div className={`flex items-center gap-3 mb-3 ${isEven ? 'lg:justify-end' : 'lg:justify-start'}`}>
+        <span className="font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel">
+          STAGE {stage.stageNumber} • {stage.thermalZone}
+        </span>
+      </div>
 
-                  {/* SVG Temperature Curve Graph */}
-                  <div className="relative w-full h-32 sm:h-36">
-                    <svg viewBox="0 0 500 160" fill="none" className="w-full h-full overflow-visible">
-                      <defs>
-                        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#662C18" />
-                          <stop offset="35%" stopColor="#CC975E" />
-                          <stop offset="70%" stopColor="#DFBB87" />
-                          <stop offset="100%" stopColor="#B16E3B" />
-                        </linearGradient>
-                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                          <feGaussianBlur stdDeviation="3" result="blur" />
-                          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                        </filter>
-                      </defs>
+      <span className="block font-mono text-xs uppercase tracking-[0.18em] text-warm-crema/75 mb-1">
+        {stage.subtitle}
+      </span>
 
-                      {/* Horizontal Reference Grid Lines (100C, 65C, 20C) */}
-                      <line x1="20" y1="26" x2="480" y2="26" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
-                      <text x="490" y="30" fill="#DFBB87" fontSize="8" fontFamily="monospace" opacity="0.6">95°C</text>
+      <h3 className="font-serif text-3xl sm:text-4xl text-milk-foam font-normal mb-4">
+        {stage.title}
+      </h3>
 
-                      <line x1="20" y1="72" x2="480" y2="72" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
-                      <text x="490" y="76" fill="#DFBB87" fontSize="8" fontFamily="monospace" opacity="0.6">65°C</text>
+      <p className="text-warm-crema/90 text-sm sm:text-base leading-relaxed font-light mb-6 text-left">
+        {stage.description}
+      </p>
 
-                      <line x1="20" y1="136" x2="480" y2="136" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
-                      <text x="490" y="140" fill="#DFBB87" fontSize="8" fontFamily="monospace" opacity="0.6">20°C</text>
+      {/* 1. Animated Temperature Curve Graph Widget */}
+      <div className="rounded-2xl border border-roasted-coffee/70 bg-espresso/80 p-4 mb-5 text-left backdrop-blur-md">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5 font-mono text-xs text-golden-caramel uppercase tracking-wider">
+            <Thermometer className="h-3.5 w-3.5 text-golden-caramel" />
+            <span>Thermal Curve</span>
+          </div>
 
-                      {/* Smooth Bezier Spline connecting all 5 stages */}
-                      <path
-                        d="M 45 136 C 90 136, 110 26, 155 26 C 210 26, 235 72, 275 72 C 325 72, 350 70, 385 70 C 420 70, 440 78, 465 78"
-                        stroke={`url(#${gradientId})`}
-                        strokeWidth="3.5"
-                        strokeLinecap="round"
-                        filter="url(#glow)"
-                      />
+          <div className="flex items-center gap-1.5 font-mono text-xs text-milk-foam bg-chocolate/80 border border-golden-caramel/40 px-2.5 py-0.5 rounded-full">
+            <Flame className="h-3 w-3 text-golden-caramel" />
+            <span className="font-bold">{stage.temperatureC}°C</span>
+            <span className="text-warm-crema/60 text-[10px]">({stage.temperatureF}°F)</span>
+          </div>
+        </div>
 
-                      {/* Passive Stage Nodes on Curve */}
-                      {CURVE_POINTS.map((pt, index) => (
-                        <circle
-                          key={index}
-                          cx={pt.x}
-                          cy={pt.y}
-                          r="4"
-                          fill={index <= activeStageIndex ? '#DFBB87' : '#491C12'}
-                          stroke="#CC975E"
-                          strokeWidth="1.5"
-                          className="cursor-pointer transition-all hover:scale-125"
-                          onClick={() => setActiveStageIndex(index)}
-                        />
-                      ))}
+        {/* Dynamic Mini SVG Temperature Curve */}
+        <div className="relative w-full h-24">
+          <svg viewBox="0 0 340 130" fill="none" className="w-full h-full overflow-visible">
+            <defs>
+              <linearGradient id={`grad-${stage.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#662C18" />
+                <stop offset="35%" stopColor="#CC975E" />
+                <stop offset="70%" stopColor="#DFBB87" />
+                <stop offset="100%" stopColor="#B16E3B" />
+              </linearGradient>
+            </defs>
 
-                      {/* Dynamic Active Stage Beacon Glowing Dot (Glides with smooth motion) */}
-                      <motion.g
-                        initial={false}
-                        animate={{ x: currentPoint.x, y: currentPoint.y }}
-                        transition={{ type: 'spring', stiffness: 260, damping: 25 }}
-                      >
-                        <circle r="14" fill="#CC975E" fillOpacity="0.25" className="animate-ping" />
-                        <circle r="7" fill="#EEDDB7" stroke="#250F0C" strokeWidth="2" filter="url(#glow)" />
-                      </motion.g>
-                    </svg>
-                  </div>
-                </div>
+            {/* Reference dashed lines */}
+            <line x1="15" y1="22" x2="325" y2="22" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
+            <text x="330" y="25" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">95°C</text>
 
-                {/* Anatomical Liquid & Ingredient Stratification Cutaway */}
-                <div className="rounded-2xl border border-roasted-coffee/60 bg-espresso/80 p-5 backdrop-blur-md mb-8">
-                  <div className="flex items-center justify-between mb-3 font-mono text-xs text-golden-caramel uppercase tracking-widest">
-                    <span className="flex items-center gap-2">
-                      <Layers className="h-3.5 w-3.5" />
-                      <span>{currentStage.anatomyTitle}</span>
-                    </span>
-                    <span className="text-warm-crema/70">{currentStage.statusLabel}</span>
-                  </div>
+            <line x1="15" y1="62" x2="325" y2="62" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
+            <text x="330" y="65" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">65°C</text>
 
-                  {/* Multi-Layer Stacked Horizontal Gauge */}
-                  <div className="relative h-4 w-full overflow-hidden rounded-full bg-espresso border border-roasted-coffee/70 flex p-0.5">
-                    {currentStage.anatomyLayers.map((layer, lIdx) => (
-                      <motion.div
-                        key={layer.name}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${layer.percentage}%` }}
-                        transition={{ duration: 0.6, delay: lIdx * 0.1, ease: 'easeOut' }}
-                        className="h-full rounded-sm"
-                        style={{ backgroundColor: layer.color }}
-                        title={`${layer.name}: ${layer.percentage}%`}
-                      />
-                    ))}
-                  </div>
+            <line x1="15" y1="110" x2="325" y2="110" stroke="#491C12" strokeWidth="1" strokeDasharray="3 3" />
+            <text x="330" y="113" fill="#DFBB87" fontSize="7" fontFamily="monospace" opacity="0.6">20°C</text>
 
-                  {/* Granular Stratum Breakdown Labels */}
-                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px] text-warm-crema/80">
-                    {currentStage.anatomyLayers.map((layer) => (
-                      <div key={layer.name} className="flex flex-col border-l border-roasted-coffee/60 pl-2.5">
-                        <span className="text-milk-foam font-semibold">
-                          {layer.percentage}% • {layer.name}
-                        </span>
-                        <span className="text-warm-crema/60 text-[9px] truncate">{layer.description}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            {/* Full Process Bezier Spline */}
+            <path
+              d="M 30 110 C 65 110, 80 22, 105 22 C 145 22, 160 62, 180 62 C 220 62, 235 60, 255 60 C 285 60, 295 68, 310 68"
+              stroke={`url(#grad-${stage.id})`}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+            />
 
-              {/* Navigation Arrows & Stage Jump Actions */}
-              <div className="flex items-center justify-between border-t border-roasted-coffee/40 pt-6">
-                <button
-                  disabled={activeStageIndex === 0}
-                  onClick={() => setActiveStageIndex((prev) => Math.max(0, prev - 1))}
-                  data-magnetic="true"
-                  className="flex items-center gap-2 rounded-full border border-golden-caramel/40 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-warm-crema disabled:opacity-30 hover:border-golden-caramel hover:text-milk-foam transition-colors"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>Previous Stage</span>
-                </button>
+            {/* Passive Points */}
+            {CURVE_POINTS.map((pt, pIdx) => (
+              <circle
+                key={pIdx}
+                cx={pt.x}
+                cy={pt.y}
+                r="3.5"
+                fill={pIdx <= stage.curveActiveIndex ? '#DFBB87' : '#491C12'}
+                stroke="#CC975E"
+                strokeWidth="1.2"
+              />
+            ))}
 
-                <span className="font-mono text-xs text-golden-caramel tracking-widest">
-                  STAGE 0{activeStageIndex + 1} / 05
-                </span>
+            {/* Glowing Active Marker on the Curve */}
+            <g transform={`translate(${currentPoint.x}, ${currentPoint.y})`}>
+              <circle r="10" fill="#CC975E" fillOpacity="0.3" className="animate-ping" />
+              <circle r="5" fill="#EEDDB7" stroke="#250F0C" strokeWidth="2" />
+            </g>
+          </svg>
+        </div>
+      </div>
 
-                <button
-                  onClick={() =>
-                    setActiveStageIndex((prev) => (prev < BREWING_STAGES.length - 1 ? prev + 1 : 0))
-                  }
-                  data-magnetic="true"
-                  className="flex items-center gap-2 rounded-full bg-gradient-to-r from-burnt-caramel to-golden-caramel px-6 py-2.5 font-mono text-xs uppercase tracking-wider text-espresso font-bold hover:shadow-[0_0_20px_rgba(204,151,94,0.4)] transition-all hover:scale-105 active:scale-95"
-                >
-                  <span>{activeStageIndex === BREWING_STAGES.length - 1 ? 'Replay Timeline' : 'Next Stage'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
+      {/* 2. Anatomical Stratification Layers Cutaway */}
+      <div className="rounded-2xl border border-roasted-coffee/60 bg-espresso/80 p-4 text-left backdrop-blur-md">
+        <div className="flex items-center justify-between mb-2.5 font-mono text-[11px] text-golden-caramel uppercase tracking-wider">
+          <span className="flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5" />
+            <span>{stage.anatomyTitle}</span>
+          </span>
+          <span className="text-warm-crema/60">{stage.statusBadge}</span>
+        </div>
+
+        {/* Multi-Layer Stratum Bar */}
+        <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-espresso border border-roasted-coffee/70 flex p-0.5 mb-2.5">
+          {stage.anatomyLayers.map((layer) => (
+            <div
+              key={layer.name}
+              style={{
+                width: `${layer.percentage}%`,
+                backgroundColor: layer.color,
+              }}
+              className="h-full rounded-xs transition-all duration-500"
+              title={`${layer.name}: ${layer.percentage}%`}
+            />
+          ))}
+        </div>
+
+        {/* Legend Breakdown */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[10px] text-warm-crema/80">
+          {stage.anatomyLayers.map((layer) => (
+            <div key={layer.name} className="flex flex-col border-l border-roasted-coffee/60 pl-2">
+              <span className="text-milk-foam font-semibold">
+                {layer.percentage}% • {layer.name}
+              </span>
+              <span className="text-warm-crema/55 text-[8.5px] truncate">{layer.description}</span>
             </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-            {/* Right Column (Cinematic Macro Window & Physical Barista Telemetry) */}
-            <div className="lg:col-span-6 flex flex-col gap-5">
-              {/* Cinematic Macro Visual Window with Smooth Cross-Fade */}
-              <div className="relative aspect-[16/12] w-full rounded-2xl overflow-hidden border border-golden-caramel/45 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-espresso">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentStage.image}
-                    initial={{ opacity: 0, scale: 1.06 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative h-full w-full"
-                  >
-                    <Image
-                      src={currentStage.image}
-                      alt={currentStage.title}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 48vw"
-                      className="object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-espresso/90 via-espresso/15 to-transparent" />
-                  </motion.div>
-                </AnimatePresence>
+// ----------------------------------------------------------------------
+// SUB-COMPONENT: Macro Visual Card (Photo + Barista Badges & Telemetry)
+// ----------------------------------------------------------------------
+function MacroVisualCard({ stage }: { stage: StageData }) {
+  return (
+    <div className="relative w-full rounded-3xl overflow-hidden border border-golden-caramel/45 shadow-[0_25px_60px_rgba(0,0,0,0.85)] bg-espresso group">
+      {/* Photographic Window */}
+      <div className="relative aspect-[16/11] sm:aspect-[16/10] w-full overflow-hidden">
+        <Image
+          src={stage.image}
+          alt={stage.title}
+          fill
+          sizes="(max-width: 1024px) 100vw, 45vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/15 to-transparent" />
+      </div>
 
-                {/* Top Floating Stage Indicator Pill */}
-                <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-full bg-espresso/85 border border-golden-caramel/40 px-3.5 py-1.5 font-mono text-xs text-golden-caramel backdrop-blur-md shadow-lg">
-                  <span className="flex h-2 w-2 rounded-full bg-golden-caramel animate-ping" />
-                  <span>Stage 0{activeStageIndex + 1} • {currentStage.title}</span>
-                </div>
+      {/* Floating Top Barista Status Pill */}
+      <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-full bg-espresso/85 border border-golden-caramel/40 px-3 py-1 font-mono text-xs text-golden-caramel backdrop-blur-md shadow-md">
+        <span className="h-2 w-2 rounded-full bg-golden-caramel animate-ping" />
+        <span>Stage {stage.stageNumber} Active</span>
+      </div>
 
-                {/* Top Right Technical Calibration Pill */}
-                <div className="absolute top-4 right-4 z-20 hidden sm:flex items-center gap-2 rounded-full bg-espresso/85 border border-roasted-coffee/80 px-3.5 py-1.5 font-mono text-xs text-warm-crema backdrop-blur-md">
-                  <Gauge className="h-3.5 w-3.5 text-golden-caramel" />
-                  <span>{currentStage.parameterValue}</span>
-                </div>
+      {/* Floating Top Right Calibration Badge */}
+      <div className="absolute top-4 right-4 z-20 hidden sm:flex items-center gap-1.5 rounded-full bg-espresso/85 border border-roasted-coffee/80 px-3 py-1 font-mono text-xs text-warm-crema backdrop-blur-md">
+        <Gauge className="h-3.5 w-3.5 text-golden-caramel" />
+        <span>{stage.parameterValue}</span>
+      </div>
 
-                {/* Bottom Overlay Telemetry Deck */}
-                <div className="absolute bottom-4 left-4 right-4 z-20 grid grid-cols-3 gap-2 font-mono text-xs text-warm-crema bg-espresso/90 p-3.5 rounded-xl border border-roasted-coffee/80 backdrop-blur-md">
-                  <div className="border-r border-roasted-coffee/60 pr-2">
-                    <span className="block text-[9px] uppercase text-golden-caramel tracking-wider">Duration</span>
-                    <span className="text-milk-foam font-semibold">{currentStage.duration}</span>
-                  </div>
+      {/* Bottom Live Barista Diagnostic Deck */}
+      <div className="p-5 bg-gradient-to-t from-espresso via-espresso/95 to-espresso/80 border-t border-roasted-coffee/60">
+        <div className="grid grid-cols-3 gap-3 font-mono text-xs text-warm-crema">
+          <div className="border-r border-roasted-coffee/60 pr-2">
+            <span className="block text-[9px] uppercase text-golden-caramel tracking-wider flex items-center gap-1">
+              <Clock className="h-2.5 w-2.5" />
+              Duration
+            </span>
+            <span className="text-milk-foam font-semibold">{stage.duration}</span>
+          </div>
 
-                  <div className="border-r border-roasted-coffee/60 pr-2">
-                    <span className="block text-[9px] uppercase text-golden-caramel tracking-wider">Hydraulic Force</span>
-                    <span className="text-milk-foam font-semibold">{currentStage.pressure}</span>
-                  </div>
+          <div className="border-r border-roasted-coffee/60 pr-2">
+            <span className="block text-[9px] uppercase text-golden-caramel tracking-wider flex items-center gap-1">
+              <Gauge className="h-2.5 w-2.5" />
+              Force
+            </span>
+            <span className="text-milk-foam font-semibold">{stage.pressure}</span>
+          </div>
 
-                  <div>
-                    <span className="block text-[9px] uppercase text-golden-caramel tracking-wider">Thermal Zone</span>
-                    <span className="text-milk-foam font-semibold">{currentStage.temperatureC}°C PID</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Physical Parameter Quick Gauges */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-xl border border-roasted-coffee/60 bg-espresso/70 p-4 backdrop-blur-md flex items-center gap-3">
-                  <Clock className="h-5 w-5 text-golden-caramel flex-shrink-0" />
-                  <div>
-                    <span className="block font-mono text-[10px] uppercase text-warm-crema/60 tracking-wider">
-                      Process Duration
-                    </span>
-                    <span className="font-serif text-lg text-milk-foam font-semibold">
-                      {currentStage.duration}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-roasted-coffee/60 bg-espresso/70 p-4 backdrop-blur-md flex items-center gap-3">
-                  <Gauge className="h-5 w-5 text-golden-caramel flex-shrink-0" />
-                  <div>
-                    <span className="block font-mono text-[10px] uppercase text-warm-crema/60 tracking-wider">
-                      Target Parameter
-                    </span>
-                    <span className="font-serif text-lg text-milk-foam font-semibold truncate block">
-                      {currentStage.parameterValue.split(' ')[0]} {currentStage.parameterValue.split(' ')[1] || ''}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div>
+            <span className="block text-[9px] uppercase text-golden-caramel tracking-wider flex items-center gap-1">
+              <Thermometer className="h-2.5 w-2.5" />
+              Thermal
+            </span>
+            <span className="text-milk-foam font-semibold">{stage.temperatureC}°C</span>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
