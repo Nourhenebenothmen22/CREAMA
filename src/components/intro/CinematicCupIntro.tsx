@@ -119,7 +119,7 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     return () => window.removeEventListener('replay-crema-intro', handleReplay);
   }, []);
 
-  // Keyboard shortcut (Escape to skip)
+  // Keyboard shortcut (Escape or Space to skip)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === ' ') {
@@ -152,15 +152,18 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     }
   }, [onComplete]);
 
-  // Main GSAP Animation Sequence (Strictly 4 to 5 seconds total)
+  // Main GSAP Animation Sequence (Strictly 4 to 5 seconds total, No Container)
   useEffect(() => {
     if (!isVisible || !isAnimating) return;
 
-    // Responsive horizontal separation offset
-    const isMobile = window.innerWidth < 768;
-    const separationDistance = isMobile ? 80 : 145;
+    // Generous distance across the screen: one coming from the left, one from the right
+    const windowWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    const isMobile = windowWidth < 768;
+    const separationDistance = isMobile
+      ? Math.min(windowWidth * 0.35, 140)
+      : Math.min(windowWidth * 0.28, 360);
 
-    // Set initial GSAP states
+    // Initial GSAP states: Left half on the left, Right half on the right
     gsap.set(leftHalfRef.current, {
       x: -separationDistance,
       rotation: -1.2,
@@ -178,7 +181,7 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     gsap.set(espressoLiquidRef.current, { scaleY: 0, transformOrigin: 'bottom' });
     gsap.set(cremaLayerRef.current, { scale: 0, opacity: 0, rotation: -15 });
 
-    // Build the Master Timeline: 4.2s active animation + 0.6s smooth exit dissolve = 4.8s total
+    // Master Timeline: Total 4.5 seconds duration
     const tl = gsap.timeline({
       onComplete: () => {
         dismissIntro();
@@ -186,18 +189,19 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
     });
     timelineRef.current = tl;
 
-    // Phase 1 (0.0s -> 0.4s): Atmospheric breath and initial suspense
+    // Phase 1 (0.0s -> 0.3s): Atmospheric presence
     tl.to(
       riftGlowRef.current,
       {
         opacity: 1,
-        duration: 0.4,
+        duration: 0.3,
         ease: 'power2.inOut',
       },
       0
     );
 
-    // Phase 2 (0.4s -> 2.3s): Left & Right halves glide symmetrically to center
+    // Phase 2 (0.3s -> 2.2s): Both halves glide across screen and reunite at center
+    // Left half glides in from the left, Right half glides in from the right
     tl.to(
       leftHalfRef.current,
       {
@@ -206,7 +210,7 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         duration: 1.9,
         ease: 'power3.inOut',
       },
-      0.4
+      0.3
     );
 
     tl.to(
@@ -217,10 +221,10 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         duration: 1.9,
         ease: 'power3.inOut',
       },
-      0.4
+      0.3
     );
 
-    // Rift compresses and intensifies as gap closes
+    // Central rift glow compresses as halves meet
     tl.to(
       riftGlowRef.current,
       {
@@ -229,15 +233,15 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         duration: 1.6,
         ease: 'power2.in',
       },
-      0.4
+      0.3
     );
 
-    // Phase 3 (2.3s): Reunion & Golden Fusion Moment
+    // Phase 3 (2.2s): Reunion & Golden Fusion Moment
     tl.add(() => {
       playHarmonicPulse();
-    }, 2.3);
+    }, 2.2);
 
-    // Immediate contact flash & golden kintsugi burst
+    // Instantaneous golden kintsugi flash of contact
     tl.to(
       impactFlashRef.current,
       {
@@ -246,7 +250,7 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         duration: 0.16,
         ease: 'power2.out',
       },
-      2.3
+      2.2
     );
     tl.to(
       impactFlashRef.current,
@@ -256,7 +260,7 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         duration: 0.45,
         ease: 'power2.inOut',
       },
-      2.46
+      2.36
     );
 
     // Golden seam flare along the organic fracture
@@ -268,7 +272,7 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         duration: 0.22,
         ease: 'power1.out',
       },
-      2.3
+      2.2
     );
 
     // Micro camera settle impact
@@ -281,20 +285,20 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         repeat: 1,
         ease: 'power2.inOut',
       },
-      2.32
+      2.22
     );
 
-    // Phase 4 (2.5s -> 3.3s): Seam line melts into seamless ceramic
+    // Phase 4 (2.4s -> 3.2s): Seam line melts away into seamless ceramic
     tl.to(
       seamGlowRef.current,
       {
         opacity: 0,
         strokeWidth: 1,
         filter: 'blur(5px)',
-        duration: 0.9,
+        duration: 0.8,
         ease: 'power2.inOut',
       },
-      2.5
+      2.4
     );
 
     tl.to(
@@ -304,10 +308,10 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         duration: 0.6,
         ease: 'power2.out',
       },
-      2.4
+      2.3
     );
 
-    // Seamless united ceramic vessel revealed
+    // Seamless united ceramic cup revealed
     tl.to(
       unitedCupRef.current,
       {
@@ -315,18 +319,18 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         duration: 0.7,
         ease: 'power2.inOut',
       },
-      2.6
+      2.5
     );
 
-    // Phase 5 (2.8s -> 3.7s): Espresso fills & golden crema blooms
+    // Phase 5 (2.7s -> 3.6s): Espresso fills & golden crema blooms
     tl.to(
       espressoLiquidRef.current,
       {
         scaleY: 1,
-        duration: 0.9,
+        duration: 0.8,
         ease: 'power2.out',
       },
-      2.8
+      2.7
     );
 
     tl.to(
@@ -335,21 +339,21 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
         scale: 1,
         opacity: 1,
         rotation: 0,
-        duration: 1.0,
+        duration: 0.9,
         ease: 'power2.out',
       },
-      3.0
+      2.9
     );
 
-    // Phase 6 (3.9s -> 4.6s): Gentle camera ease before fade
+    // Phase 6 (3.7s -> 4.5s): Camera breath and smooth dissolution into landing page
     tl.to(
       stageRef.current,
       {
-        scale: 1.018,
+        scale: 1.015,
         duration: 0.8,
         ease: 'power1.out',
       },
-      3.8
+      3.7
     );
 
     return () => {
@@ -458,7 +462,7 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
 
     const startTimeout = setTimeout(() => {
       steamAnimIdRef.current = requestAnimationFrame(render);
-    }, 2600);
+    }, 2500);
 
     return () => {
       clearTimeout(startTimeout);
@@ -478,40 +482,35 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
       aria-label="Introduction Cinématique CREMA"
       className="fixed inset-0 z-50 flex items-center justify-center bg-espresso text-milk-foam select-none overflow-hidden cursor-pointer"
     >
-      {/* Background Atmosphere: Deep Espresso & Subtle Radial Lighting */}
+      {/* Fullscreen Atmospheric Background (Edge-to-edge, NO CONTAINER) */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[600px] bg-golden-caramel/10 blur-[160px] rounded-full" />
-        <div className="absolute bottom-10 left-10 w-[450px] h-[350px] bg-roasted-coffee/25 blur-[120px] rounded-full" />
-        <div className="absolute inset-0 bg-radial-gradient from-transparent via-espresso/60 to-espresso pointer-events-none" />
+        <Image
+          src="/images/scenes/cinematic-bg.jpg"
+          alt="Cinematic luxury table background"
+          fill
+          priority
+          draggable={false}
+          className="object-cover object-center filter brightness-95 contrast-105 pointer-events-none"
+        />
+        {/* Soft radial and vignette lighting */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[650px] bg-golden-caramel/10 blur-[180px] rounded-full" />
+        <div className="absolute inset-0 bg-gradient-to-t from-espresso/85 via-transparent to-espresso/60" />
       </div>
 
-      {/* Central Cinematic Stage (16:9 Aspect Ratio Container, Pure Visuals, No Text) */}
+      {/* Central Visual Focus: Direct Cup Stage (NO BOX, NO BORDERS, NO SHADOW CONTAINER) */}
       <div
         ref={stageRef}
-        className="relative w-full max-w-5xl aspect-[16/9] mx-4 sm:mx-8 shadow-[0_25px_80px_rgba(0,0,0,0.95)] rounded-2xl overflow-hidden border border-roasted-coffee/20 bg-espresso/90"
+        className="relative w-full h-full max-w-[1400px] max-h-[90vh] aspect-[16/9] flex items-center justify-center pointer-events-none"
       >
-        {/* Base Background Plate: Cinematic Table & Ambient Atmosphere */}
-        <div className="absolute inset-0 pointer-events-none">
-          <Image
-            src="/images/scenes/cinematic-bg.jpg"
-            alt="Cinematic luxury table background"
-            fill
-            priority
-            draggable={false}
-            className="object-cover object-center filter brightness-95 contrast-105 pointer-events-none"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-espresso/60" />
-        </div>
-
         {/* Central Vertical Luminous Rift (Between the two separated halves) */}
         <div
           ref={riftGlowRef}
-          className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-32 sm:w-48 pointer-events-none z-10 flex items-center justify-center"
+          className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-40 sm:w-64 pointer-events-none z-10 flex items-center justify-center"
         >
           {/* Vertical golden energy beam */}
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-golden-caramel/40 to-transparent blur-xl" />
+          <div className="w-full h-full bg-gradient-to-r from-transparent via-golden-caramel/40 to-transparent blur-2xl" />
           {/* Radiant vertical core */}
-          <div className="absolute inset-y-12 w-3 sm:w-6 bg-gradient-to-b from-transparent via-milk-foam/80 to-transparent blur-sm" />
+          <div className="absolute inset-y-12 w-4 sm:w-8 bg-gradient-to-b from-transparent via-milk-foam/80 to-transparent blur-sm" />
           {/* Amber floating sparks in the rift */}
           <div className="absolute inset-0 flex flex-col items-center justify-around opacity-75">
             <span className="h-1.5 w-1.5 rounded-full bg-milk-foam shadow-[0_0_12px_#EEDDB7] animate-pulse" />
@@ -520,12 +519,12 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
           </div>
         </div>
 
-        {/* Left Ceramic Half (Includes left half of the cup, handle, saucer and organic jagged fracture) */}
+        {/* Left Ceramic Half (Comes from the LEFT) */}
         <div
           ref={leftHalfRef}
           className="absolute inset-0 z-20 pointer-events-none will-change-transform"
         >
-          <div className="relative w-full h-full filter drop-shadow-[0_15px_30px_rgba(0,0,0,0.8)]">
+          <div className="relative w-full h-full filter drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)]">
             <Image
               src="/images/scenes/cup-left-half.png"
               alt="Artisanal ceramic cup left half"
@@ -537,12 +536,12 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
           </div>
         </div>
 
-        {/* Right Ceramic Half (Includes right half of the cup, handle, saucer and organic jagged fracture) */}
+        {/* Right Ceramic Half (Comes from the RIGHT) */}
         <div
           ref={rightHalfRef}
           className="absolute inset-0 z-20 pointer-events-none will-change-transform"
         >
-          <div className="relative w-full h-full filter drop-shadow-[0_15px_30px_rgba(0,0,0,0.8)]">
+          <div className="relative w-full h-full filter drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)]">
             <Image
               src="/images/scenes/cup-right-half.png"
               alt="Artisanal ceramic cup right half"
@@ -592,7 +591,7 @@ export default function CinematicCupIntro({ onComplete }: CinematicCupIntroProps
           ref={impactFlashRef}
           className="absolute inset-0 z-28 pointer-events-none flex items-center justify-center"
         >
-          <div className="w-72 h-72 rounded-full bg-gradient-radial from-milk-foam via-golden-caramel/60 to-transparent blur-2xl" />
+          <div className="w-80 h-80 rounded-full bg-gradient-radial from-milk-foam via-golden-caramel/60 to-transparent blur-2xl" />
         </div>
 
         {/* Seamless United Cup Overlay (Seamless ceramic wall revealed as seam dissolves) */}
