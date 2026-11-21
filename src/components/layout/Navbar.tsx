@@ -81,8 +81,22 @@ export default function Navbar() {
           </button>
         </nav>
 
-        {/* Right Action: Sound Ambiance & Mobile Menu Trigger */}
-        <div className="flex items-center gap-4">
+        {/* Right Action: Sound Ambiance, Replay Intro & Mobile Menu Trigger */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              try {
+                sessionStorage.removeItem('crema_intro_seen');
+              } catch {}
+              window.dispatchEvent(new CustomEvent('crema:replay-intro'));
+            }}
+            data-magnetic="true"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-golden-caramel/30 bg-chocolate/40 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-warm-crema/80 hover:text-golden-caramel hover:border-golden-caramel transition-colors"
+            title="Rejouer l'introduction cinématographique"
+          >
+            <span>Intro</span>
+          </button>
+
           <SoundAmbiance />
 
           <button
