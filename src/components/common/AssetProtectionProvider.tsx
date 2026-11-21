@@ -112,7 +112,7 @@ export default function AssetProtectionProvider({
       >
         <div className="flex items-center gap-2.5 rounded-full border border-golden-caramel/50 bg-espresso/95 px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-warm-crema shadow-[0_10px_30px_rgba(0,0,0,0.85)] backdrop-blur-md">
           <span className="h-2 w-2 rounded-full bg-golden-caramel animate-ping" />
-          <span>CREMA Atelier • Protected Visual Identity ©</span>
+          <span>CREMA • Designed by Nourhene Ben Othmen ©</span>
         </div>
       </div>
     </>

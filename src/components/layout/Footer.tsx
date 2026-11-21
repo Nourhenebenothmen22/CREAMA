@@ -153,10 +153,16 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright & Disclaimer */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-warm-crema/60">
-          <p>© {new Date().getFullYear()} CREMA. The Art of Coffee. All rights reserved.</p>
-          <p className="text-center sm:text-right">
+        {/* Bottom Copyright, Designer Attribution & Disclaimer */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-warm-crema/70 border-t border-roasted-coffee/30 mt-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-center sm:text-left">
+            <p>© {new Date().getFullYear()} CREMA. All rights reserved.</p>
+            <span className="hidden sm:inline text-roasted-coffee/80">•</span>
+            <p className="text-golden-caramel tracking-wider">
+              Designed by <span className="text-milk-foam font-medium">Nourhene Ben Othmen</span>
+            </p>
+          </div>
+          <p className="text-center sm:text-right text-warm-crema/50">
             Curated in TND (Tunisian Dinar) • Demonstrative pricing configuration.
           </p>
         </div>

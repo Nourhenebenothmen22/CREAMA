@@ -51,7 +51,9 @@ export const metadata: Metadata = {
     'Latte Art',
     'Coffee Experience',
   ],
-  authors: [{ name: 'CREMA Atelier' }],
+  authors: [{ name: 'Nourhene Ben Othmen' }],
+  creator: 'Nourhene Ben Othmen',
+  publisher: 'CREMA',
 };
 
 export default function RootLayout({
