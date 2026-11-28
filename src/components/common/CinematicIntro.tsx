@@ -348,13 +348,13 @@ export default function CinematicIntro() {
     const windowW = window.innerWidth;
     const cx = windowW / 2;
 
-    // Calculate exact landing position: resting just above "Every Drop Tells a Story."
+    // Calculate exact landing position: resting right after (below) "Every Drop Tells a Story."
     const getLandingY = () => {
       const taglineRect = taglineRef.current?.getBoundingClientRect();
-      if (taglineRect && taglineRect.top > 0) {
-        return taglineRect.top - 42;
+      if (taglineRect && taglineRect.bottom > 0) {
+        return taglineRect.bottom + 10;
       }
-      return windowH / 2 - 12;
+      return windowH / 2 + 35;
     };
     const targetLandingY = getLandingY();
 
@@ -368,51 +368,26 @@ export default function CinematicIntro() {
     timelineRef.current = tl;
 
     // =========================================================================
-    // 1. ACTE I : LA CHUTE & DÉCÉLÉRATION POÉTIQUE (0.0s – 1.0s)
-    // The drop descends from top and gently lands on "Every Drop Tells a Story."
+    // 1. ACTE I : APPARITION DE CREMA & DE « EVERY DROP TELLS A STORY » (0.0s – 1.0s)
+    // The typography and tagline appear FIRST, before the falling drop
     // =========================================================================
-    tl.add(() => {
-      playProceduralSound('drop');
-    }, 0.0);
-
-    // Initial state: starts above viewport, fully formed, zero hesitation
+    // Initial drop state: hidden above viewport until tagline is fully revealed
     gsap.set(dropRef.current, {
       y: -60,
       scaleY: 1.25,
       scaleX: 0.88,
-      opacity: 1,
+      opacity: 0,
     });
 
-    // Falls from top and gracefully decelerates to land right above the tagline
-    tl.to(
-      dropRef.current,
-      {
-        y: targetLandingY,
-        scaleY: 1.05,
-        scaleX: 0.95,
-        duration: 0.98,
-        ease: 'power2.out',
-        onUpdate: function () {
-          const currentY = gsap.getProperty(dropRef.current, 'y') as number;
-          emitTrailParticles(cx, currentY + 14);
-        },
-      },
-      0.0
-    );
-
-    // =========================================================================
-    // 2. ACTE II : L'IMPACT DOUX & L'ÉVEIL DE CREMA (0.50s – 1.1s)
-    // As the droplet approaches the center, CREMA & the hairline awaken
-    // =========================================================================
-    // Dynamic amber glow pulse on impact
+    // Dynamic amber glow pulse
     tl.fromTo(
       glowPulseRef.current,
-      { scale: 0.85, opacity: 0.12 },
-      { scale: 1.35, opacity: 0.4, duration: 0.5, yoyo: true, repeat: 1, ease: 'power2.out' },
-      0.55
+      { scale: 0.85, opacity: 0.1 },
+      { scale: 1.35, opacity: 0.38, duration: 0.7, yoyo: true, repeat: 1, ease: 'power2.out' },
+      0.15
     );
 
-    // Letters C • R • E • M • A materialize vertically with liquid-to-gold clarity
+    // Letters C • R • E • M • A materialize vertically in liquid gold
     const validLetters = lettersRef.current.filter(Boolean);
     if (validLetters.length > 0) {
       tl.fromTo(
@@ -430,34 +405,11 @@ export default function CinematicIntro() {
           stagger: 0.06,
           ease: 'power3.out',
         },
-        0.58
+        0.15
       );
     }
 
-    // =========================================================================
-    // 3. ACTE III : L'ATTERRISSAGE DU POINT & RÉVÉLATION DE LA TAGLINE (0.98s – 1.3s)
-    // The drop settles into place with surface tension bounce, igniting the tagline
-    // =========================================================================
-    tl.add(() => {
-      playProceduralSound('ignite');
-      emitImpactSplash(cx, targetLandingY + 36);
-    }, 0.98);
-
-    // Surface tension liquid settle on impact
-    tl.to(
-      dropRef.current,
-      {
-        scaleY: 0.8,
-        scaleX: 1.25,
-        duration: 0.14,
-        yoyo: true,
-        repeat: 1,
-        ease: 'sine.inOut',
-      },
-      0.98
-    );
-
-    // Tagline appears directly under the resting droplet
+    // Tagline « Every Drop Tells a Story. » appears first
     tl.fromTo(
       taglineRef.current,
       { opacity: 0, y: 10, letterSpacing: '0.15em' },
@@ -468,70 +420,125 @@ export default function CinematicIntro() {
         duration: 0.65,
         ease: 'power2.out',
       },
-      1.05
+      0.45
     );
 
-    tl.add(() => {
-      playProceduralSound('shimmer');
-    }, 1.25);
+    // Specular diagonal light sweep across CREMA
+    tl.fromTo(
+      gleamRef.current,
+      { x: '-120%', opacity: 0 },
+      {
+        x: '240%',
+        opacity: 0.7,
+        duration: 0.8,
+        ease: 'power2.inOut',
+      },
+      0.65
+    );
 
     // =========================================================================
-    // 4. ACTE IV : LA GRANDE PAUSE CONTEMPLATIVE (1.2s – 3.1s)
-    // 1.9 SECONDES D'IMMOBILITÉ SENSORIELLE SUR « Every Drop Tells a Story. »
+    // 2. ACTE II : LA CHUTE & DESCENTE DE HAUT VERS LE BAS (1.05s – 1.90s)
+    // « La ligne qui descend de haut vers le bas s'affiche APRÈS Every drop tells a story »
     // =========================================================================
-    // Gentle breathing pulse of the resting droplet
+    tl.add(() => {
+      playProceduralSound('drop');
+    }, 1.05);
+
+    // Make drop visible and start descent from top
     tl.to(
       dropRef.current,
       {
-        scale: 1.08,
+        opacity: 1,
+        duration: 0.1,
+      },
+      1.05
+    );
+
+    // The stream/drop descends smoothly from top to bottom towards the tagline
+    tl.to(
+      dropRef.current,
+      {
+        y: targetLandingY,
+        scaleY: 1.05,
+        scaleX: 0.95,
         duration: 0.85,
+        ease: 'power2.out',
+        onUpdate: function () {
+          const currentY = gsap.getProperty(dropRef.current, 'y') as number;
+          emitTrailParticles(cx, currentY + 14);
+        },
+      },
+      1.05
+    );
+
+    // =========================================================================
+    // 3. ACTE III : L'ATTERRISSAGE APRÈS « EVERY DROP TELLS A STORY » (1.90s – 2.1s)
+    // Le point se pose après la phrase, avec impact liquide & résonance
+    // =========================================================================
+    tl.add(() => {
+      playProceduralSound('ignite');
+      playProceduralSound('shimmer');
+      emitImpactSplash(cx, targetLandingY + 20);
+    }, 1.9);
+
+    // Liquid surface tension bounce upon settling
+    tl.to(
+      dropRef.current,
+      {
+        scaleY: 0.8,
+        scaleX: 1.25,
+        duration: 0.14,
         yoyo: true,
         repeat: 1,
         ease: 'sine.inOut',
       },
-      1.35
+      1.9
+    );
+
+    // =========================================================================
+    // 4. ACTE IV : LA PAUSE CONTEMPLATIVE SUR L'ENSEMBLE (2.05s – 3.35s)
+    // 1.3 SECONDES D'ARRÊT & DE CONTEMPLATION
+    // =========================================================================
+    // Subtle breathing glow of the resting droplet
+    tl.to(
+      dropRef.current,
+      {
+        scale: 1.08,
+        duration: 0.7,
+        yoyo: true,
+        repeat: 1,
+        ease: 'sine.inOut',
+      },
+      2.05
     );
 
     // Thermal steam wisp rises gently behind CREMA during the pause
     tl.fromTo(
       steamRef.current,
       { opacity: 0, y: 18 },
-      { opacity: 0.45, y: -25, duration: 1.4, ease: 'sine.out' },
-      1.4
-    );
-
-    // Specular diagonal light sweep across CREMA while reading the tagline
-    tl.fromTo(
-      gleamRef.current,
-      { x: '-120%', opacity: 0 },
-      {
-        x: '240%',
-        opacity: 0.75,
-        duration: 0.9,
-        ease: 'power2.inOut',
-      },
-      1.75
+      { opacity: 0.45, y: -25, duration: 1.3, ease: 'sine.out' },
+      2.05
     );
 
     // =========================================================================
-    // 5. ACTE V : DISSOLUTION CINÉMATOGRAPHIQUE VERS LE HERO (3.1s – 3.9s)
-    // Total timer regulated to exactly 3.9 seconds (< 5 seconds)
+    // 5. ACTE V : DISSOLUTION VERS LE HERO (3.35s – 4.05s)
+    // Exact total duration: ~4.0 seconds (< 5 seconds)
     // =========================================================================
     tl.add(() => {
       playProceduralSound('transition');
-    }, 3.1);
+    }, 3.35);
 
-    // Droplet dissolves softly with the hairline
+    // Droplet dissolves softly
     tl.to(
       dropRef.current,
       {
         scaleY: 0.4,
         scaleX: 1.8,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.65,
         ease: 'power2.inOut',
       },
-      3.1
+      3.35
     );
 
     // Logo & tagline gracefully lift and blur slightly
@@ -544,7 +551,7 @@ export default function CinematicIntro() {
         duration: 0.65,
         ease: 'power2.in',
       },
-      3.15
+      3.38
     );
 
     // Dark curtain dissolves seamlessly into the CREMA hero section
@@ -552,10 +559,10 @@ export default function CinematicIntro() {
       exitCurtainRef.current,
       {
         opacity: 0,
-        duration: 0.75,
+        duration: 0.7,
         ease: 'power2.inOut',
       },
-      3.15
+      3.38
     );
 
     return () => {
