@@ -400,26 +400,19 @@ export default function CoffeeDetailModal({ coffee, onClose }: CoffeeDetailModal
             </div>
 
             {/* ================================================================= */}
-            {/* 3. BOTTOM FOOTER: High-Contrast Attribution & Return Button       */}
+            {/* 3. BOTTOM FOOTER: High-Contrast Atelier Attribution              */}
             {/* ================================================================= */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-golden-caramel/30 font-mono text-xs">
-              <div className="flex items-center gap-3">
-                <span className="text-xs sm:text-sm text-[#F4E3C7] font-medium">
-                  Single-Estate Arabica • Extracted at 9.2 Bar
-                </span>
-                <span className="hidden sm:inline text-golden-caramel/60">•</span>
-                <span className="hidden sm:inline text-xs sm:text-sm text-[#E5AA70] font-bold">
-                  {coffee.priceTND.toFixed(1)} TND
-                </span>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-golden-caramel/25 font-mono text-xs">
+              <div className="flex items-center gap-2.5 text-[#F4E3C7] font-medium text-xs sm:text-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-pulse" />
+                <span>Single-Estate Arabica • Extracted at 9.2 Bar</span>
+                <span className="text-golden-caramel/60">•</span>
+                <span className="text-[#E5AA70] font-bold">{coffee.priceTND.toFixed(1)} TND</span>
               </div>
 
-              <button
-                onClick={onClose}
-                data-magnetic="true"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-burnt-caramel via-golden-caramel to-warm-crema py-3 px-8 font-sans text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#1A0A08] transition-all duration-300 hover:shadow-[0_0_30px_rgba(204,151,94,0.55)] hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-caramel shadow-lg"
-              >
-                <span>Return to Archive</span>
-              </button>
+              <span className="text-[11px] text-warm-crema/60 tracking-wider uppercase">
+                Press ESC or click ✕ to dismiss
+              </span>
             </div>
           </motion.div>
         </div>
