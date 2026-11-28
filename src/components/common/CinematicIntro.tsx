@@ -350,6 +350,16 @@ export default function CinematicIntro() {
     const windowW = window.innerWidth;
     const cx = windowW / 2;
 
+    // Calculate exact landing position: resting right on the hairline above "Every Drop Tells a Story."
+    const getLandingY = () => {
+      const lineRect = horizontalLineRef.current?.getBoundingClientRect();
+      if (lineRect && lineRect.top > 0) {
+        return lineRect.top - 36;
+      }
+      return windowH / 2 - 25;
+    };
+    const targetLandingY = getLandingY();
+
     const tl = gsap.timeline({
       defaults: { ease: 'power2.out' },
       onComplete: () => {
@@ -360,8 +370,8 @@ export default function CinematicIntro() {
     timelineRef.current = tl;
 
     // =========================================================================
-    // 1. ACTE I : LA CHUTE & L'IMPULSION GRAVITATIONNELLE (0.0s – 1.05s)
-    // Starts above viewport, immediately falls with viscous parabolic gravity
+    // 1. ACTE I : LA CHUTE & DÉCÉLÉRATION POÉTIQUE (0.0s – 1.0s)
+    // The drop descends from top and gently lands on "Every Drop Tells a Story."
     // =========================================================================
     tl.add(() => {
       playProceduralSound('drop');
@@ -375,15 +385,15 @@ export default function CinematicIntro() {
       opacity: 1,
     });
 
-    // Directly falls through the screen from top to bottom under viscous gravity
+    // Falls from top and gracefully decelerates to land right above the tagline
     tl.to(
       dropRef.current,
       {
-        y: windowH + 60,
-        scaleY: 1.38,
-        scaleX: 0.82,
-        duration: 1.05,
-        ease: 'power1.in',
+        y: targetLandingY,
+        scaleY: 1.05,
+        scaleX: 0.95,
+        duration: 0.98,
+        ease: 'power2.out',
         onUpdate: function () {
           const currentY = gsap.getProperty(dropRef.current, 'y') as number;
           emitTrailParticles(cx, currentY + 14);
@@ -393,33 +403,28 @@ export default function CinematicIntro() {
     );
 
     // =========================================================================
-    // 2. ACTE II : L'IMPACT D'OR & L'ÉVEIL DE CREMA (0.52s – 1.4s)
-    // As the droplet crosses the center line, it ignites the hairline & letters
+    // 2. ACTE II : L'IMPACT DOUX & L'ÉVEIL DE CREMA (0.50s – 1.1s)
+    // As the droplet approaches the center, CREMA & the hairline awaken
     // =========================================================================
-    tl.add(() => {
-      playProceduralSound('ignite');
-      emitImpactSplash(cx, windowH / 2);
-    }, 0.52);
-
     // Dynamic amber glow pulse on impact
     tl.fromTo(
       glowPulseRef.current,
       { scale: 0.85, opacity: 0.12 },
-      { scale: 1.4, opacity: 0.45, duration: 0.45, yoyo: true, repeat: 1, ease: 'power2.out' },
-      0.52
+      { scale: 1.35, opacity: 0.4, duration: 0.5, yoyo: true, repeat: 1, ease: 'power2.out' },
+      0.55
     );
 
     // Anamorphic horizontal cinema lens flare flashes laterally across horizon
     tl.fromTo(
       flareRef.current,
       { scaleX: 0, opacity: 0 },
-      { scaleX: 1, opacity: 1, duration: 0.3, ease: 'power3.out' },
-      0.52
+      { scaleX: 1, opacity: 1, duration: 0.32, ease: 'power3.out' },
+      0.55
     );
     tl.to(
       flareRef.current,
-      { scaleX: 1.8, opacity: 0, duration: 0.48, ease: 'power2.in' },
-      0.68
+      { scaleX: 1.8, opacity: 0, duration: 0.45, ease: 'power2.in' },
+      0.72
     );
 
     // Horizontal golden hairline draws outward from center (NO CIRCLES)
@@ -432,7 +437,7 @@ export default function CinematicIntro() {
         duration: 0.65,
         ease: 'power3.out',
       },
-      0.54
+      0.55
     );
 
     // Letters C • R • E • M • A materialize vertically with liquid-to-gold clarity
@@ -441,7 +446,7 @@ export default function CinematicIntro() {
       tl.fromTo(
         validLetters,
         {
-          y: 22,
+          y: 20,
           opacity: 0,
           filter: 'blur(10px) brightness(1.7)',
         },
@@ -449,8 +454,8 @@ export default function CinematicIntro() {
           y: 0,
           opacity: 1,
           filter: 'blur(0px) brightness(1)',
-          duration: 0.75,
-          stagger: 0.07,
+          duration: 0.7,
+          stagger: 0.06,
           ease: 'power3.out',
         },
         0.58
@@ -458,57 +463,104 @@ export default function CinematicIntro() {
     }
 
     // =========================================================================
-    // 3. ACTE III : LE SCEAU & LA SIGNATURE (1.15s – 2.0s)
+    // 3. ACTE III : L'ATTERRISSAGE DU POINT & RÉVÉLATION DE LA TAGLINE (0.98s – 1.3s)
+    // The drop settles into place with surface tension bounce, igniting the tagline
     // =========================================================================
     tl.add(() => {
-      playProceduralSound('shimmer');
-    }, 1.15);
+      playProceduralSound('ignite');
+      emitImpactSplash(cx, targetLandingY + 36);
+    }, 0.98);
 
-    // Tagline appears beneath the horizontal golden hairline
+    // Surface tension liquid settle on impact
+    tl.to(
+      dropRef.current,
+      {
+        scaleY: 0.8,
+        scaleX: 1.25,
+        duration: 0.14,
+        yoyo: true,
+        repeat: 1,
+        ease: 'sine.inOut',
+      },
+      0.98
+    );
+
+    // Tagline appears directly under the resting droplet
     tl.fromTo(
       taglineRef.current,
       { opacity: 0, y: 10, letterSpacing: '0.15em' },
       {
-        opacity: 0.9,
+        opacity: 1,
         y: 0,
         letterSpacing: '0.24em',
-        duration: 0.7,
+        duration: 0.65,
         ease: 'power2.out',
       },
-      1.2
+      1.05
     );
 
+    tl.add(() => {
+      playProceduralSound('shimmer');
+    }, 1.25);
+
     // =========================================================================
-    // 4. ACTE IV : LA VAPEUR & LE REFLET D'OR SPÉCULAIRE (1.9s – 2.9s)
+    // 4. ACTE IV : LA GRANDE PAUSE CONTEMPLATIVE (1.2s – 3.1s)
+    // 1.9 SECONDES D'IMMOBILITÉ SENSORIELLE SUR « Every Drop Tells a Story. »
     // =========================================================================
-    // Thermal steam wisp rises gently behind CREMA
+    // Gentle breathing pulse of the resting droplet
+    tl.to(
+      dropRef.current,
+      {
+        scale: 1.08,
+        duration: 0.85,
+        yoyo: true,
+        repeat: 1,
+        ease: 'sine.inOut',
+      },
+      1.35
+    );
+
+    // Thermal steam wisp rises gently behind CREMA during the pause
     tl.fromTo(
       steamRef.current,
       { opacity: 0, y: 18 },
-      { opacity: 0.45, y: -25, duration: 0.9, ease: 'sine.out' },
-      1.9
+      { opacity: 0.45, y: -25, duration: 1.4, ease: 'sine.out' },
+      1.4
     );
 
-    // Specular diagonal light sweep across CREMA
+    // Specular diagonal light sweep across CREMA while reading the tagline
     tl.fromTo(
       gleamRef.current,
       { x: '-120%', opacity: 0 },
       {
         x: '240%',
         opacity: 0.75,
-        duration: 0.85,
+        duration: 0.9,
         ease: 'power2.inOut',
       },
-      2.05
+      1.75
     );
 
     // =========================================================================
-    // 5. ACTE V : DISSOLUTION CINÉMATOGRAPHIQUE VERS LE HERO (3.0s – 3.8s)
-    // Exact total duration: 3.80 seconds (< 5 seconds)
+    // 5. ACTE V : DISSOLUTION CINÉMATOGRAPHIQUE VERS LE HERO (3.1s – 3.9s)
+    // Total timer regulated to exactly 3.9 seconds (< 5 seconds)
     // =========================================================================
     tl.add(() => {
       playProceduralSound('transition');
-    }, 3.0);
+    }, 3.1);
+
+    // Droplet dissolves softly with the hairline
+    tl.to(
+      dropRef.current,
+      {
+        scaleY: 0.4,
+        scaleX: 1.8,
+        opacity: 0,
+        duration: 0.7,
+        ease: 'power2.inOut',
+      },
+      3.1
+    );
 
     // Horizontal golden hairline gently expands and dissolves into hero
     tl.to(
@@ -519,7 +571,7 @@ export default function CinematicIntro() {
         duration: 0.7,
         ease: 'power2.inOut',
       },
-      3.0
+      3.1
     );
 
     // Logo & tagline gracefully lift and blur slightly
@@ -532,7 +584,7 @@ export default function CinematicIntro() {
         duration: 0.65,
         ease: 'power2.in',
       },
-      3.05
+      3.15
     );
 
     // Dark curtain dissolves seamlessly into the CREMA hero section
@@ -543,7 +595,7 @@ export default function CinematicIntro() {
         duration: 0.75,
         ease: 'power2.inOut',
       },
-      3.05
+      3.15
     );
 
     return () => {
