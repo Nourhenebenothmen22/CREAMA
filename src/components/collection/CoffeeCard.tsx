@@ -125,6 +125,69 @@ export default function CoffeeCard({ coffee, onSelect }: CoffeeCardProps) {
             <p className="text-warm-crema/85 text-xs sm:text-sm font-light leading-relaxed mt-2 line-clamp-2">
               {coffee.description}
             </p>
+
+            {/* Interactive Liquid Architecture Micro-Bar */}
+            <div className="mt-4 pt-3 border-t border-roasted-coffee/30">
+              <div className="flex items-center justify-between text-[10px] font-mono text-warm-crema/80 mb-1.5">
+                <span className="flex items-center gap-1.5 text-golden-caramel">
+                  <span className="h-1 w-1 rounded-full bg-golden-caramel animate-pulse" />
+                  <span>Ratio: {coffee.ratio}</span>
+                </span>
+                <span className="text-warm-crema/75">{coffee.temperature}</span>
+              </div>
+              {/* Smooth multi-layer liquid bar */}
+              <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-espresso border border-roasted-coffee/60">
+                {coffee.composition.espresso > 0 && (
+                  <div
+                    style={{ width: `${coffee.composition.espresso}%` }}
+                    className="bg-[#662C18] h-full transition-all duration-500"
+                    title={`Espresso: ${coffee.composition.espresso}%`}
+                  />
+                )}
+                {coffee.composition.steamedMilk && (
+                  <div
+                    style={{ width: `${coffee.composition.steamedMilk}%` }}
+                    className="bg-[#DFBB87] h-full transition-all duration-500"
+                    title={`Steamed Milk: ${coffee.composition.steamedMilk}%`}
+                  />
+                )}
+                {coffee.composition.milkFoam && (
+                  <div
+                    style={{ width: `${coffee.composition.milkFoam}%` }}
+                    className="bg-[#EEDDB7] h-full transition-all duration-500"
+                    title={`Microfoam: ${coffee.composition.milkFoam}%`}
+                  />
+                )}
+                {coffee.composition.hotWater && (
+                  <div
+                    style={{ width: `${coffee.composition.hotWater}%` }}
+                    className="bg-[#914B25] h-full transition-all duration-500"
+                    title={`Spring Water: ${coffee.composition.hotWater}%`}
+                  />
+                )}
+                {coffee.composition.chocolate && (
+                  <div
+                    style={{ width: `${coffee.composition.chocolate}%` }}
+                    className="bg-[#491C12] h-full transition-all duration-500"
+                    title={`Chocolate: ${coffee.composition.chocolate}%`}
+                  />
+                )}
+                {coffee.composition.iceCream && (
+                  <div
+                    style={{ width: `${coffee.composition.iceCream}%` }}
+                    className="bg-[#EEDDB7] h-full transition-all duration-500"
+                    title={`Gelato: ${coffee.composition.iceCream}%`}
+                  />
+                )}
+                {coffee.composition.coldMilk && (
+                  <div
+                    style={{ width: `${coffee.composition.coldMilk}%` }}
+                    className="bg-[#EEDDB7] h-full transition-all duration-500"
+                    title={`Cold Milk: ${coffee.composition.coldMilk}%`}
+                  />
+                )}
+              </div>
+            </div>
           </div>
         </div>
 

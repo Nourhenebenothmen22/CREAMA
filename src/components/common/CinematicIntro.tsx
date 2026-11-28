@@ -27,6 +27,8 @@ export default function CinematicIntro() {
   // References for animated elements (NO CIRCLES)
   const dropRef = useRef<SVGSVGElement | null>(null);
   const horizontalLineRef = useRef<HTMLDivElement | null>(null);
+  const flareRef = useRef<HTMLDivElement | null>(null);
+  const glowPulseRef = useRef<HTMLDivElement | null>(null);
   const logoTextRef = useRef<HTMLDivElement | null>(null);
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
@@ -90,7 +92,7 @@ export default function CinematicIntro() {
           osc.start(now);
           osc.stop(now + 1.25);
         } else if (type === 'ignite') {
-          // Warm harmonic resonance when horizontal line awakens at center
+          // Warm harmonic resonance + sub-bass cinematic boom when droplet pierces the center plane
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
@@ -99,6 +101,21 @@ export default function CinematicIntro() {
 
           gain.gain.setValueAtTime(0.12, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+          // Deep cinematic sub-bass (55Hz boom)
+          const subOsc = ctx.createOscillator();
+          const subGain = ctx.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(55, now);
+          subOsc.frequency.exponentialRampToValueAtTime(32, now + 0.7);
+
+          subGain.gain.setValueAtTime(0.22, now);
+          subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+          subOsc.connect(subGain);
+          subGain.connect(ctx.destination);
+          subOsc.start(now);
+          subOsc.stop(now + 0.8);
 
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -224,6 +241,28 @@ export default function CinematicIntro() {
     }
   }, []);
 
+  // Emit liquid gold droplet splash when droplet pierces the horizontal center plane
+  const emitImpactSplash = useCallback((x: number, y: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const colors = ['#FFF5E1', '#EEDDB7', '#DFBB87', '#CC975E'];
+    for (let i = 0; i < 32; i++) {
+      const angle = (Math.PI * 2 * i) / 32 + (Math.random() - 0.5) * 0.3;
+      const speed = Math.random() * 4.5 + 2.0;
+      particlesRef.current.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed * 1.8, // lateral dispersion
+        vy: Math.sin(angle) * speed * 0.7 - 1.5, // upward liquid spray
+        size: Math.random() * 2.8 + 0.8,
+        alpha: Math.random() * 0.85 + 0.2,
+        decay: Math.random() * 0.018 + 0.012,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
+    }
+  }, []);
+
   // Particle canvas render loop
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -242,6 +281,8 @@ export default function CinematicIntro() {
         const p = particlesRef.current[i];
         p.x += p.vx;
         p.y += p.vy;
+        p.vx *= 0.98; // gentle air drag
+        p.vy += 0.04; // parabolic gravity
         p.alpha -= p.decay;
 
         if (p.alpha <= 0) {
@@ -326,12 +367,34 @@ export default function CinematicIntro() {
     );
 
     // =========================================================================
-    // 2. AWAKENING OF HORIZONTAL GOLDEN LINE & CREMA (0.42s – 1.0s)
+    // 2. AWAKENING OF HORIZONTAL GOLDEN LINE, FLARE & CREMA (0.42s – 1.0s)
     // As the droplet crosses the center line, it ignites the hairline & letters
     // =========================================================================
     tl.add(() => {
       playProceduralSound('ignite');
+      emitImpactSplash(cx, windowH / 2);
     }, 0.42);
+
+    // Dynamic amber glow pulse on impact
+    tl.fromTo(
+      glowPulseRef.current,
+      { scale: 0.9, opacity: 0.16 },
+      { scale: 1.3, opacity: 0.4, duration: 0.35, yoyo: true, repeat: 1, ease: 'power2.out' },
+      0.42
+    );
+
+    // Anamorphic horizontal cinema lens flare flashes laterally across horizon
+    tl.fromTo(
+      flareRef.current,
+      { scaleX: 0, opacity: 0 },
+      { scaleX: 1, opacity: 1, duration: 0.26, ease: 'power3.out' },
+      0.42
+    );
+    tl.to(
+      flareRef.current,
+      { scaleX: 1.6, opacity: 0, duration: 0.38, ease: 'power2.in' },
+      0.54
+    );
 
     // Horizontal golden hairline draws outward from center (NO CIRCLES)
     tl.fromTo(
@@ -461,7 +524,7 @@ export default function CinematicIntro() {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [handleComplete, playProceduralSound, emitTrailParticles]);
+  }, [handleComplete, playProceduralSound, emitTrailParticles, emitImpactSplash]);
 
   if (!isVisible) return null;
 
@@ -478,11 +541,20 @@ export default function CinematicIntro() {
         ref={exitCurtainRef}
         className="absolute inset-0 bg-gradient-to-b from-[#0A0302] via-[#0E0504] to-[#120705] pointer-events-none"
       >
-        {/* Soft living amber glow in the center */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] sm:w-[950px] h-[550px] sm:h-[700px] bg-[radial-gradient(ellipse,rgba(204,151,94,0.16)_0%,rgba(12,4,3,0)_70%)] blur-[120px] rounded-full pointer-events-none" />
+        {/* Soft living amber glow in the center (pulses on impact) */}
+        <div
+          ref={glowPulseRef}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] sm:w-[950px] h-[550px] sm:h-[700px] bg-[radial-gradient(ellipse,rgba(204,151,94,0.16)_0%,rgba(12,4,3,0)_70%)] blur-[120px] rounded-full pointer-events-none"
+        />
       </div>
 
-      {/* 2. Particle Canvas for Trail Embers */}
+      {/* 2. Anamorphic Cinema Flare Streak Across Horizon (NO CIRCLES) */}
+      <div
+        ref={flareRef}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-screen h-[2px] bg-gradient-to-r from-transparent via-[#FFF5E1] to-transparent pointer-events-none opacity-0 z-20 shadow-[0_0_20px_#DFBB87,0_0_50px_rgba(204,151,94,0.7)]"
+      />
+
+      {/* 3. Particle Canvas for Trail Embers & Impact Splash */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 pointer-events-none z-20"

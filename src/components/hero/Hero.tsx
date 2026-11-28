@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { ArrowDownRight, Compass } from 'lucide-react';
 import SteamParticlesCanvas from './SteamParticlesCanvas';
+import FloatingBeans3D from './FloatingBeans3D';
+import PressureGauge from './PressureGauge';
 
 export default function Hero() {
   const scrollTo = (id: string) => {
@@ -47,6 +49,9 @@ export default function Hero() {
 
       {/* Atmospheric Steam and Amber Particles Canvas */}
       <SteamParticlesCanvas />
+
+      {/* Interactive 3D Floating Coffee Beans with Depth Parallax */}
+      <FloatingBeans3D />
 
       {/* Header Eyebrow & Badges */}
       <motion.div
@@ -148,20 +153,22 @@ export default function Hero() {
         transition={{ duration: 1.2, delay: 0.7 }}
         className="relative z-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pt-6 border-t border-roasted-coffee/30 font-mono text-xs text-warm-crema/80"
       >
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-5 sm:gap-8">
+          {/* Active 9.2 Bar Horology Pressure Gauge */}
+          <PressureGauge size={54} targetBar={9.2} />
+
+          <div className="h-8 w-px bg-roasted-coffee/60 hidden sm:block" />
+
           <div>
             <span className="block text-[10px] text-golden-caramel tracking-widest uppercase">Extraction Ratio</span>
-            <span className="text-milk-foam font-sans">1:2 Standard Double</span>
+            <span className="text-milk-foam font-sans text-sm font-medium">1:2 Standard Double</span>
           </div>
-          <div className="h-6 w-px bg-roasted-coffee hidden sm:block" />
-          <div>
-            <span className="block text-[10px] text-golden-caramel tracking-widest uppercase">Pressure</span>
-            <span className="text-milk-foam font-sans">9.2 Bar Hydrostatic</span>
-          </div>
-          <div className="h-6 w-px bg-roasted-coffee hidden sm:block" />
+
+          <div className="h-8 w-px bg-roasted-coffee/60 hidden sm:block" />
+
           <div>
             <span className="block text-[10px] text-golden-caramel tracking-widest uppercase">Target Temperature</span>
-            <span className="text-milk-foam font-sans">93.5°C Stabilized</span>
+            <span className="text-milk-foam font-sans text-sm font-medium">93.5°C Stabilized</span>
           </div>
         </div>
 
