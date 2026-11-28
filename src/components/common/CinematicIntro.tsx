@@ -26,7 +26,6 @@ export default function CinematicIntro() {
 
   // References for animated elements (NO CIRCLES)
   const dropRef = useRef<SVGSVGElement | null>(null);
-  const horizontalLineRef = useRef<HTMLDivElement | null>(null);
   const flareRef = useRef<HTMLDivElement | null>(null);
   const glowPulseRef = useRef<HTMLDivElement | null>(null);
   const logoTextRef = useRef<HTMLDivElement | null>(null);
@@ -350,13 +349,13 @@ export default function CinematicIntro() {
     const windowW = window.innerWidth;
     const cx = windowW / 2;
 
-    // Calculate exact landing position: resting right on the hairline above "Every Drop Tells a Story."
+    // Calculate exact landing position: resting just above "Every Drop Tells a Story."
     const getLandingY = () => {
-      const lineRect = horizontalLineRef.current?.getBoundingClientRect();
-      if (lineRect && lineRect.top > 0) {
-        return lineRect.top - 36;
+      const taglineRect = taglineRef.current?.getBoundingClientRect();
+      if (taglineRect && taglineRect.top > 0) {
+        return taglineRect.top - 42;
       }
-      return windowH / 2 - 25;
+      return windowH / 2 - 12;
     };
     const targetLandingY = getLandingY();
 
@@ -425,19 +424,6 @@ export default function CinematicIntro() {
       flareRef.current,
       { scaleX: 1.8, opacity: 0, duration: 0.45, ease: 'power2.in' },
       0.72
-    );
-
-    // Horizontal golden hairline draws outward from center (NO CIRCLES)
-    tl.fromTo(
-      horizontalLineRef.current,
-      { scaleX: 0, opacity: 0 },
-      {
-        scaleX: 1,
-        opacity: 0.9,
-        duration: 0.65,
-        ease: 'power3.out',
-      },
-      0.55
     );
 
     // Letters C • R • E • M • A materialize vertically with liquid-to-gold clarity
@@ -555,18 +541,6 @@ export default function CinematicIntro() {
       {
         scaleY: 0.4,
         scaleX: 1.8,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power2.inOut',
-      },
-      3.1
-    );
-
-    // Horizontal golden hairline gently expands and dissolves into hero
-    tl.to(
-      horizontalLineRef.current,
-      {
-        scaleX: 2.8,
         opacity: 0,
         duration: 0.7,
         ease: 'power2.inOut',
@@ -749,16 +723,10 @@ export default function CinematicIntro() {
             />
           </div>
 
-          {/* Sleek Horizontal Golden Hairline (NO CIRCLES) */}
-          <div
-            ref={horizontalLineRef}
-            className="w-64 sm:w-80 h-[1.5px] bg-gradient-to-r from-transparent via-[#DFBB87] to-transparent opacity-0 mb-4 shadow-[0_0_12px_rgba(223,187,135,0.7)]"
-          />
-
           {/* Editorial Tagline */}
           <p
             ref={taglineRef}
-            className="font-serif text-sm sm:text-base md:text-lg italic font-light text-warm-crema/85 opacity-0 tracking-widest drop-shadow"
+            className="font-serif text-sm sm:text-base md:text-lg italic font-light text-warm-crema/85 opacity-0 tracking-widest drop-shadow mt-4"
           >
             Every Drop Tells a Story.
           </p>
