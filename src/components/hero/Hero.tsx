@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { ArrowDownRight, Compass } from 'lucide-react';
 import SteamParticlesCanvas from './SteamParticlesCanvas';
-import FloatingBeans3D from './FloatingBeans3D';
 
 export default function Hero() {
   const scrollTo = (id: string) => {
@@ -48,9 +47,6 @@ export default function Hero() {
 
       {/* Atmospheric Steam and Amber Particles Canvas */}
       <SteamParticlesCanvas />
-
-      {/* Interactive 3D Floating Coffee Beans with Depth Parallax */}
-      <FloatingBeans3D />
 
       {/* Header Eyebrow & Badges */}
       <motion.div
