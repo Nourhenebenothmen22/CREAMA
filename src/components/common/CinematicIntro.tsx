@@ -26,7 +26,6 @@ export default function CinematicIntro() {
 
   // References for animated elements (NO CIRCLES)
   const dropRef = useRef<SVGSVGElement | null>(null);
-  const flareRef = useRef<HTMLDivElement | null>(null);
   const glowPulseRef = useRef<HTMLDivElement | null>(null);
   const logoTextRef = useRef<HTMLDivElement | null>(null);
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
@@ -413,19 +412,6 @@ export default function CinematicIntro() {
       0.55
     );
 
-    // Anamorphic horizontal cinema lens flare flashes laterally across horizon
-    tl.fromTo(
-      flareRef.current,
-      { scaleX: 0, opacity: 0 },
-      { scaleX: 1, opacity: 1, duration: 0.32, ease: 'power3.out' },
-      0.55
-    );
-    tl.to(
-      flareRef.current,
-      { scaleX: 1.8, opacity: 0, duration: 0.45, ease: 'power2.in' },
-      0.72
-    );
-
     // Letters C • R • E • M • A materialize vertically with liquid-to-gold clarity
     const validLetters = lettersRef.current.filter(Boolean);
     if (validLetters.length > 0) {
@@ -603,13 +589,7 @@ export default function CinematicIntro() {
         />
       </div>
 
-      {/* 2. Anamorphic Cinema Flare Streak Across Horizon (NO CIRCLES) */}
-      <div
-        ref={flareRef}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-screen h-[2px] bg-gradient-to-r from-transparent via-[#FFF5E1] to-transparent pointer-events-none opacity-0 z-20 shadow-[0_0_20px_#DFBB87,0_0_50px_rgba(204,151,94,0.7)]"
-      />
-
-      {/* 3. Particle Canvas for Trail Embers & Impact Splash */}
+      {/* 2. Particle Canvas for Trail Embers & Impact Splash */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 pointer-events-none z-20"
