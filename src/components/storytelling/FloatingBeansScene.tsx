@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { STORY_SCENES } from '@/data/coffeeCatalog';
@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Sparkles, Activity } from 'lucide-react';
 
 export default function FloatingBeansScene() {
   const [activeStep, setActiveStep] = useState<number>(0);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
   const containerRef = useRef<HTMLElement | null>(null);
 
   const currentScene = STORY_SCENES[activeStep];
@@ -29,11 +30,32 @@ export default function FloatingBeansScene() {
     setActiveStep((prev) => (prev - 1 + STORY_SCENES.length) % STORY_SCENES.length);
   }, []);
 
+  // Smooth auto-play slider (7 seconds) with pause on hover
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      handleNext();
+    }, 7000);
+    return () => clearInterval(timer);
+  }, [isPaused, handleNext]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') handleNext();
+      if (e.key === 'ArrowLeft') handlePrev();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleNext, handlePrev]);
+
   return (
     <section
       ref={containerRef}
       id="storytelling"
-      className="relative min-h-screen w-full bg-espresso text-milk-foam overflow-hidden flex flex-col justify-between py-24 sm:py-28 px-6 md:px-12 lg:px-20 border-t border-roasted-coffee/30"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative min-h-screen w-full bg-espresso text-milk-foam overflow-hidden flex flex-col justify-between py-24 sm:py-28 px-6 md:px-12 lg:px-20 border-t border-roasted-coffee/30 select-none"
       aria-label="The Journey of Coffee Creation"
     >
       {/* Background Lighting & High-Resolution Macro Roasted Photography Backdrop */}
@@ -69,61 +91,25 @@ export default function FloatingBeansScene() {
         </AnimatePresence>
       </div>
 
-      {/* Top Stepper Navigation (6 Chapters of Coffee Alchemy) */}
-      <div className="relative z-20 max-w-5xl mx-auto w-full pt-4 mb-10">
-        <div className="flex items-center justify-between gap-4 mb-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-golden-caramel/30 bg-chocolate/50 px-4 py-1.5 text-xs font-mono tracking-widest text-golden-caramel backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-golden-caramel animate-pulse" />
-            <span>THE SIX ACTS OF LIQUID ALCHEMY</span>
-          </div>
+      {/* Floating Desktop Side Chevrons */}
+      <button
+        onClick={handlePrev}
+        aria-label="Previous coffee stage"
+        className="hidden md:flex absolute left-4 lg:left-10 top-1/2 -translate-y-1/2 z-30 p-3.5 rounded-full bg-espresso/85 border border-golden-caramel/40 text-warm-crema hover:text-golden-caramel hover:border-golden-caramel hover:scale-110 transition-all backdrop-blur-md active:scale-95 shadow-2xl"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </button>
 
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs text-golden-caramel tracking-widest hidden sm:inline">
-              STAGE 0{activeStep + 1} / 06
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={handlePrev}
-                aria-label="Previous coffee alchemy chapter"
-                className="p-2 rounded-full bg-espresso/80 border border-golden-caramel/40 text-warm-crema hover:text-golden-caramel hover:border-golden-caramel transition-all backdrop-blur-md active:scale-95"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                onClick={handleNext}
-                aria-label="Next coffee alchemy chapter"
-                className="p-2 rounded-full bg-espresso/80 border border-golden-caramel/40 text-warm-crema hover:text-golden-caramel hover:border-golden-caramel transition-all backdrop-blur-md active:scale-95"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Chapter Tab Buttons */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 font-mono text-[11px] uppercase tracking-wider">
-          {STORY_SCENES.map((scene, idx) => {
-            const isCurrent = activeStep === idx;
-            return (
-              <button
-                key={scene.id}
-                onClick={() => setActiveStep(idx)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl border transition-all text-left ${
-                  isCurrent
-                    ? 'border-golden-caramel bg-golden-caramel/20 text-milk-foam font-bold shadow-[0_0_15px_rgba(204,151,94,0.3)]'
-                    : 'border-roasted-coffee/40 bg-espresso/60 text-warm-crema/75 hover:border-golden-caramel/50 hover:text-milk-foam'
-                }`}
-              >
-                <span className="text-golden-caramel">{scene.number}</span>
-                <span className="truncate">{scene.title.replace('The ', '')}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <button
+        onClick={handleNext}
+        aria-label="Next coffee stage"
+        className="hidden md:flex absolute right-4 lg:right-10 top-1/2 -translate-y-1/2 z-30 p-3.5 rounded-full bg-espresso/85 border border-golden-caramel/40 text-warm-crema hover:text-golden-caramel hover:border-golden-caramel hover:scale-110 transition-all backdrop-blur-md active:scale-95 shadow-2xl"
+      >
+        <ChevronRight className="h-5 w-5" />
+      </button>
 
       {/* Main Editorial Narrative Display */}
-      <div className="relative z-20 max-w-4xl mx-auto text-center my-auto py-8">
+      <div className="relative z-20 max-w-4xl mx-auto text-center my-auto py-8 w-full">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentScene.id}
@@ -132,14 +118,31 @@ export default function FloatingBeansScene() {
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.6 }}
           >
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel mb-3">
-              Act {currentScene.number} • {currentScene.subtitle}
-            </p>
+            {/* Elegant Stage Indicator */}
+            <div className="flex items-center justify-center gap-3 mb-4 font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel">
+              <button
+                onClick={handlePrev}
+                aria-label="Previous stage"
+                className="p-1 text-warm-crema/70 hover:text-golden-caramel md:hidden"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span>
+                Stage 0{activeStep + 1} of 06 • {currentScene.subtitle.split('&')[0]}
+              </span>
+              <button
+                onClick={handleNext}
+                aria-label="Next stage"
+                className="p-1 text-warm-crema/70 hover:text-golden-caramel md:hidden"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
 
             <h2 className="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-milk-foam font-normal tracking-tight leading-[1.08] mb-6">
               {currentScene.title}.{' '}
               <span className="italic text-warm-crema font-light block mt-2 text-3xl sm:text-5xl md:text-6xl">
-                {currentScene.subtitle.split('&')[0]}
+                {currentScene.subtitle}
               </span>
             </h2>
 
@@ -160,6 +163,22 @@ export default function FloatingBeansScene() {
                 >
                   {note}
                 </span>
+              ))}
+            </div>
+
+            {/* Subtle Minimalist 6-Dash Slider Indicator */}
+            <div className="flex items-center justify-center gap-2.5 mb-2">
+              {STORY_SCENES.map((s, i) => (
+                <button
+                  key={s.id}
+                  onClick={() => setActiveStep(i)}
+                  aria-label={`Go to stage 0${i + 1} - ${s.title}`}
+                  className={`transition-all duration-500 rounded-full ${
+                    activeStep === i
+                      ? 'w-8 h-1 bg-golden-caramel shadow-[0_0_8px_#DFBB87]'
+                      : 'w-2 h-1 bg-roasted-coffee/60 hover:bg-golden-caramel/40'
+                  }`}
+                />
               ))}
             </div>
           </motion.div>
