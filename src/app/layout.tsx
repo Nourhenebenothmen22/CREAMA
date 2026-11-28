@@ -72,7 +72,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'CREMA — The Art of Coffee | Haute Roastery & Sensory Atelier',
     description:
-      'Where heat meets hydrostatic precision. Experience how coffee is created, one scroll at a time.',
+      'Every morning deserves a masterpiece. Velvet on the lips, warmth in the soul. Experience how coffee is created, one scroll at a time.',
     url: 'https://crema.coffee',
     siteName: 'CREMA',
     images: [
@@ -90,7 +90,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'CREMA — The Art of Coffee',
     description:
-      'Where heat meets hydrostatic precision. An extraordinary luxury journey into 9.2-bar espresso extraction.',
+      'Every morning deserves a masterpiece. Velvet on the lips, warmth in the soul. An extraordinary sensory coffee journey.',
     images: ['/images/scenes/hero-crema.jpg'],
     creator: '@crema_coffee',
   },
