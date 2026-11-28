@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { ArrowDownRight, Compass } from 'lucide-react';
 import SteamParticlesCanvas from './SteamParticlesCanvas';
 import FloatingBeans3D from './FloatingBeans3D';
-import PressureGauge from './PressureGauge';
 
 export default function Hero() {
   const scrollTo = (id: string) => {
@@ -146,39 +145,20 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* Hero Footnote / Sensory Indicator */}
+      {/* Hero Footnote / Minimalist Scroll Link */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1.2, delay: 0.7 }}
-        className="relative z-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pt-6 border-t border-roasted-coffee/30 font-mono text-xs text-warm-crema/80"
+        className="relative z-20 flex items-center justify-end pt-4 font-mono text-xs text-warm-crema/80"
       >
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-5 sm:gap-8">
-          {/* Active 9.2 Bar Horology Pressure Gauge */}
-          <PressureGauge size={54} targetBar={9.2} />
-
-          <div className="h-8 w-px bg-roasted-coffee/60 hidden sm:block" />
-
-          <div>
-            <span className="block text-[10px] text-golden-caramel tracking-widest uppercase">Extraction Ratio</span>
-            <span className="text-milk-foam font-sans text-sm font-medium">1:2 Standard Double</span>
-          </div>
-
-          <div className="h-8 w-px bg-roasted-coffee/60 hidden sm:block" />
-
-          <div>
-            <span className="block text-[10px] text-golden-caramel tracking-widest uppercase">Target Temperature</span>
-            <span className="text-milk-foam font-sans text-sm font-medium">93.5°C Stabilized</span>
-          </div>
-        </div>
-
         <a
           href="#storytelling"
           onClick={(e) => {
             e.preventDefault();
             scrollTo('storytelling');
           }}
-          className="group flex items-center gap-2 text-warm-crema/80 hover:text-golden-caramel transition-colors"
+          className="group flex items-center gap-2 text-warm-crema/75 hover:text-golden-caramel transition-colors"
         >
           <span className="text-[11px] tracking-[0.2em] uppercase">Begin The Journey</span>
           <span className="inline-block animate-bounce text-golden-caramel text-base">↓</span>
