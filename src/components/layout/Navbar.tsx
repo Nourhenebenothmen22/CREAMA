@@ -35,8 +35,13 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-20 flex items-center justify-between">
         {/* Brand Logo & Monogram */}
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          aria-label="CREMA — Return to top of page"
           className="group flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-caramel rounded-lg"
           data-magnetic="true"
         >
@@ -47,38 +52,57 @@ export default function Navbar() {
             <span className="font-serif text-2xl tracking-[0.2em] font-bold text-milk-foam block leading-none">
               CREMA
             </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-warm-crema/70 block mt-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-warm-crema/85 block mt-1">
               The Art of Coffee
             </span>
           </div>
-        </button>
+        </a>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8 font-mono text-xs uppercase tracking-[0.2em] text-warm-crema/80">
-          <button
-            onClick={() => scrollTo('storytelling')}
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden md:flex items-center gap-8 font-mono text-xs uppercase tracking-[0.2em] text-warm-crema/90"
+        >
+          <a
+            href="#storytelling"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo('storytelling');
+            }}
             className="hover:text-golden-caramel transition-colors"
           >
             The Journey
-          </button>
-          <button
-            onClick={() => scrollTo('collection')}
+          </a>
+          <a
+            href="#collection"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo('collection');
+            }}
             className="hover:text-golden-caramel transition-colors"
           >
             Coffee Archive
-          </button>
-          <button
-            onClick={() => scrollTo('brew-lab')}
+          </a>
+          <a
+            href="#brew-lab"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo('brew-lab');
+            }}
             className="hover:text-golden-caramel transition-colors"
           >
             The Acclaim
-          </button>
-          <button
-            onClick={() => scrollTo('craftsmanship')}
+          </a>
+          <a
+            href="#craftsmanship"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo('craftsmanship');
+            }}
             className="hover:text-golden-caramel transition-colors"
           >
             Heritage
-          </button>
+          </a>
         </nav>
 
         {/* Right Action: Sound Ambiance & Mobile Menu Trigger */}
@@ -87,6 +111,8 @@ export default function Navbar() {
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-panel"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             className="md:hidden flex h-10 w-10 items-center justify-center rounded-full border border-golden-caramel/40 bg-chocolate/60 text-warm-crema hover:text-milk-foam"
           >
@@ -97,32 +123,54 @@ export default function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-roasted-coffee/80 bg-espresso/95 px-6 py-6 backdrop-blur-xl animate-in fade-in slide-in-from-top-4 duration-300">
-          <nav className="flex flex-col gap-4 font-mono text-xs uppercase tracking-[0.2em] text-warm-crema">
-            <button
-              onClick={() => scrollTo('storytelling')}
+        <div
+          id="mobile-nav-panel"
+          className="md:hidden border-b border-roasted-coffee/80 bg-espresso/95 px-6 py-6 backdrop-blur-xl animate-in fade-in slide-in-from-top-4 duration-300"
+        >
+          <nav
+            aria-label="Mobile Navigation"
+            className="flex flex-col gap-4 font-mono text-xs uppercase tracking-[0.2em] text-warm-crema"
+          >
+            <a
+              href="#storytelling"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo('storytelling');
+              }}
               className="text-left py-2 border-b border-roasted-coffee/40 hover:text-golden-caramel"
             >
               The Journey
-            </button>
-            <button
-              onClick={() => scrollTo('collection')}
+            </a>
+            <a
+              href="#collection"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo('collection');
+              }}
               className="text-left py-2 border-b border-roasted-coffee/40 hover:text-golden-caramel"
             >
               Coffee Archive
-            </button>
-            <button
-              onClick={() => scrollTo('brew-lab')}
+            </a>
+            <a
+              href="#brew-lab"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo('brew-lab');
+              }}
               className="text-left py-2 border-b border-roasted-coffee/40 hover:text-golden-caramel"
             >
               The Acclaim
-            </button>
-            <button
-              onClick={() => scrollTo('craftsmanship')}
+            </a>
+            <a
+              href="#craftsmanship"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo('craftsmanship');
+              }}
               className="text-left py-2 hover:text-golden-caramel"
             >
-              Heritage & Science
-            </button>
+              Heritage
+            </a>
           </nav>
         </div>
       )}

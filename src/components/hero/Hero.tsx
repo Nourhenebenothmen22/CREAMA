@@ -57,17 +57,17 @@ export default function Hero() {
       >
         <div className="flex items-center gap-3">
           <span className="flex h-2 w-2 rounded-full bg-golden-caramel animate-pulse" />
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-warm-crema/80">
-            Artisanal Roastery & Sensory Atelier
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-warm-crema/90">
+            HAUTE ROASTERY &amp; SENSORY ATELIER
           </p>
         </div>
 
-        <div className="hidden sm:flex items-center gap-6 font-mono text-[11px] tracking-[0.2em] text-warm-crema/60 uppercase">
+        <div className="hidden sm:flex items-center gap-6 font-mono text-[11px] tracking-[0.2em] text-warm-crema/70 uppercase">
           <span>Est. 2026</span>
           <span className="h-3 w-px bg-roasted-coffee" />
           <span>Single-Origin Focus</span>
           <span className="h-3 w-px bg-roasted-coffee" />
-          <span>9-Bar Precision</span>
+          <span>9.2-Bar Precision</span>
         </div>
       </motion.div>
 
@@ -90,9 +90,9 @@ export default function Hero() {
           transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal tracking-tight text-milk-foam leading-[1.05] mb-8"
         >
-          Coffee is not just a drink.{' '}
+          Where Heat Meets Hydrostatic Precision.{' '}
           <span className="italic text-warm-crema block mt-2 font-light">
-            It&apos;s an experience.
+            The Architecture of Pure Crema.
           </span>
         </motion.h1>
 
@@ -101,9 +101,9 @@ export default function Hero() {
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="text-base sm:text-lg md:text-xl text-warm-crema/85 font-light leading-relaxed max-w-2xl mb-12"
+          className="text-base sm:text-lg md:text-xl text-warm-crema/90 font-light leading-relaxed max-w-2xl mb-12"
         >
-          From the first roasted bean to the final drop of crema. Discover the alchemy, temperature curves, and hydrostatic precision behind every extraordinary cup.
+          An uncompromising exploration of high-altitude volcanic terroirs, optical roasting curves, and stabilized 9.2-bar emulsion physics. Welcome to coffee elevated to liquid fine art.
         </motion.p>
 
         {/* Action CTAs */}
@@ -113,23 +113,31 @@ export default function Hero() {
           transition={{ duration: 1.1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6"
         >
-          <button
-            onClick={() => scrollTo('storytelling')}
+          <a
+            href="#storytelling"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo('storytelling');
+            }}
             data-magnetic="true"
             className="group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-burnt-caramel via-golden-caramel to-warm-crema px-8 py-4 text-xs font-medium uppercase tracking-[0.2em] text-espresso transition-all duration-300 hover:shadow-[0_0_30px_rgba(204,151,94,0.4)] hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-caramel"
           >
-            <span className="relative z-10 font-bold">Explore the Experience</span>
+            <span className="relative z-10 font-bold">Enter The Journey</span>
             <ArrowDownRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-          </button>
+          </a>
 
-          <button
-            onClick={() => scrollTo('collection')}
+          <a
+            href="#collection"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo('collection');
+            }}
             data-magnetic="true"
             className="group inline-flex items-center justify-center gap-3 rounded-full border border-golden-caramel/40 bg-chocolate/50 px-8 py-4 text-xs font-medium uppercase tracking-[0.2em] text-warm-crema backdrop-blur-md transition-all duration-300 hover:border-golden-caramel hover:bg-roasted-coffee/60 hover:text-milk-foam focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-caramel"
           >
-            <span>Discover Our Coffee</span>
+            <span>Inspect The Archive</span>
             <Compass className="h-4 w-4 text-golden-caramel transition-transform duration-300 group-hover:rotate-45" />
-          </button>
+          </a>
         </motion.div>
       </div>
 
@@ -138,32 +146,36 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1.2, delay: 0.7 }}
-        className="relative z-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pt-6 border-t border-roasted-coffee/30 font-mono text-xs text-warm-crema/70"
+        className="relative z-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pt-6 border-t border-roasted-coffee/30 font-mono text-xs text-warm-crema/80"
       >
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6">
           <div>
             <span className="block text-[10px] text-golden-caramel tracking-widest uppercase">Extraction Ratio</span>
             <span className="text-milk-foam font-sans">1:2 Standard Double</span>
           </div>
-          <div className="h-6 w-px bg-roasted-coffee" />
+          <div className="h-6 w-px bg-roasted-coffee hidden sm:block" />
           <div>
             <span className="block text-[10px] text-golden-caramel tracking-widest uppercase">Pressure</span>
-            <span className="text-milk-foam font-sans">9.0 Bar Hydrostatic</span>
+            <span className="text-milk-foam font-sans">9.2 Bar Hydrostatic</span>
           </div>
-          <div className="h-6 w-px bg-roasted-coffee" />
+          <div className="h-6 w-px bg-roasted-coffee hidden sm:block" />
           <div>
             <span className="block text-[10px] text-golden-caramel tracking-widest uppercase">Target Temperature</span>
             <span className="text-milk-foam font-sans">93.5°C Stabilized</span>
           </div>
         </div>
 
-        <button
-          onClick={() => scrollTo('storytelling')}
-          className="group flex items-center gap-2 text-warm-crema/70 hover:text-golden-caramel transition-colors"
+        <a
+          href="#storytelling"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollTo('storytelling');
+          }}
+          className="group flex items-center gap-2 text-warm-crema/80 hover:text-golden-caramel transition-colors"
         >
           <span className="text-[11px] tracking-[0.2em] uppercase">Begin The Journey</span>
           <span className="inline-block animate-bounce text-golden-caramel text-base">↓</span>
-        </button>
+        </a>
       </motion.div>
     </section>
   );

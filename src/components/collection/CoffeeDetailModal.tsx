@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CoffeeItem } from '@/types/coffee';
@@ -12,19 +12,62 @@ interface CoffeeDetailModalProps {
 }
 
 export default function CoffeeDetailModal({ coffee, onClose }: CoffeeDetailModalProps) {
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+
+      // Accessible Modal Focus Trap (WCAG 2.4.3)
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusableElements.length === 0) return;
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === firstElement) {
+            e.preventDefault();
+            lastElement.focus();
+          }
+        } else {
+          if (document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement.focus();
+          }
+        }
+      }
     };
 
     if (coffee) {
+      previouslyFocusedElementRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
+
+      // Focus first actionable element inside modal
+      requestAnimationFrame(() => {
+        if (modalRef.current) {
+          const firstFocusable = modalRef.current.querySelector<HTMLElement>(
+            'button, [href], [tabindex]:not([tabindex="-1"])'
+          );
+          firstFocusable?.focus();
+        }
+      });
     }
 
     return () => {
       document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocusedElementRef.current) {
+        previouslyFocusedElementRef.current.focus();
+      }
     };
   }, [coffee, onClose]);
 
@@ -44,6 +87,7 @@ export default function CoffeeDetailModal({ coffee, onClose }: CoffeeDetailModal
 
           {/* Modal Content Window */}
           <motion.div
+            ref={modalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="coffee-modal-title"
@@ -211,8 +255,8 @@ export default function CoffeeDetailModal({ coffee, onClose }: CoffeeDetailModal
                       {coffee.priceTND.toFixed(1)} <span className="text-lg font-normal text-warm-crema">TND</span>
                     </span>
                   </div>
-                  <span className="rounded-full bg-espresso px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest text-warm-crema/70 border border-roasted-coffee">
-                    Demo Configurable
+                  <span className="rounded-full bg-espresso px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-golden-caramel/90 border border-roasted-coffee">
+                    Artisanal Standard
                   </span>
                 </div>
               </div>

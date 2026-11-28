@@ -63,7 +63,8 @@ export default function CoffeeCard({ coffee, onSelect }: CoffeeCardProps) {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-roasted-coffee/40 bg-chocolate/35 p-5 transition-colors duration-300 hover:border-golden-caramel/70 hover:bg-chocolate/60 hover:shadow-[0_20px_40px_-15px_rgba(18,7,5,0.8)] backdrop-blur-sm"
+        className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-roasted-coffee/40 bg-chocolate/35 p-5 transition-colors duration-300 hover:border-golden-caramel/70 hover:bg-chocolate/60 hover:shadow-[0_20px_40px_-15px_rgba(18,7,5,0.8)] backdrop-blur-sm cursor-pointer"
+        onClick={() => onSelect(coffee)}
       >
         {/* Dynamic 3D Specular Sheen following cursor */}
         {isHovered && (
@@ -84,7 +85,7 @@ export default function CoffeeCard({ coffee, onSelect }: CoffeeCardProps) {
           >
             <Image
               src={coffee.image}
-              alt={coffee.name}
+              alt={`Artisanal ${coffee.name} served in luxury porcelain`}
               fill
               draggable={false}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -121,7 +122,7 @@ export default function CoffeeCard({ coffee, onSelect }: CoffeeCardProps) {
             <h3 className="font-serif text-2xl text-milk-foam mt-1 font-medium transition-colors group-hover:text-warm-crema">
               {coffee.name}
             </h3>
-            <p className="text-warm-crema/80 text-xs sm:text-sm font-light leading-relaxed mt-2 line-clamp-2">
+            <p className="text-warm-crema/85 text-xs sm:text-sm font-light leading-relaxed mt-2 line-clamp-2">
               {coffee.description}
             </p>
           </div>
@@ -130,15 +131,19 @@ export default function CoffeeCard({ coffee, onSelect }: CoffeeCardProps) {
         {/* Footer & Interactive CTA */}
         <div className="mt-6 border-t border-roasted-coffee/30 pt-4 flex items-center justify-between">
           <div>
-            <span className="block font-mono text-[9px] uppercase tracking-wider text-warm-crema/60">Demo Price</span>
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-warm-crema/75">Atelier Curation</span>
             <span className="font-serif text-xl font-semibold text-milk-foam">
               {coffee.priceTND.toFixed(1)} <span className="text-xs font-normal text-warm-crema">TND</span>
             </span>
           </div>
 
           <button
-            onClick={() => onSelect(coffee)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(coffee);
+            }}
             data-magnetic="true"
+            aria-label={`Inspect ${coffee.name} extraction details`}
             className="group/btn inline-flex items-center gap-1.5 rounded-full border border-golden-caramel/40 bg-espresso/80 px-4 py-2 font-mono text-xs uppercase tracking-wider text-warm-crema transition-all duration-300 hover:border-golden-caramel hover:bg-golden-caramel hover:text-espresso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-caramel"
           >
             <span>Inspect</span>

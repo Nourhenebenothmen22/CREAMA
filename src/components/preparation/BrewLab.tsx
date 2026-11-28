@@ -270,13 +270,13 @@ export default function BrewLab() {
                   </div>
 
                   <div className="overflow-hidden">
-                    <span className="font-serif text-base sm:text-lg text-milk-foam font-medium block truncate">
+                    <h3 className="font-serif text-base sm:text-lg text-milk-foam font-medium block truncate">
                       {connoisseur.name}
-                    </span>
+                    </h3>
                     <span className="font-mono text-[11px] text-golden-caramel block truncate">
                       {connoisseur.role}
                     </span>
-                    <span className="font-mono text-[10px] text-warm-crema/55 block truncate mt-0.5">
+                    <span className="font-mono text-[10px] text-warm-crema/80 block truncate mt-0.5">
                       {connoisseur.institution} • {connoisseur.city}
                     </span>
                   </div>
@@ -307,19 +307,23 @@ export default function BrewLab() {
                 }`}
               />
             ))}
-            <span className="text-[11px] text-warm-crema/50 ml-2">
+            <span className="text-[11px] text-warm-crema/75 ml-2">
               Auto-rolling • Click or use keys to navigate
             </span>
           </div>
 
           {/* Direct CTA */}
-          <button
-            onClick={scrollToCollection}
+          <a
+            href="#collection"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToCollection();
+            }}
             className="inline-flex items-center gap-2.5 rounded-full border border-golden-caramel/40 bg-chocolate/50 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-golden-caramel hover:bg-golden-caramel hover:text-espresso transition-all active:scale-95 shadow-sm"
           >
             <span>Explore The Acclaimed Lots</span>
             <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          </a>
         </div>
       </div>
     </section>

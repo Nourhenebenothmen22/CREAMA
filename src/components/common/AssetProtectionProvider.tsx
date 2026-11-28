@@ -36,23 +36,20 @@ export default function AssetProtectionProvider({
       }
     };
 
-    // 2. Centralized Context Menu Deterrence:
-    // Disables the browser's default right-click context menu across the landing page
-    // (images, videos, decorative elements, cards, backgrounds, and visual assets).
-    // Specifically preserves form inputs and text areas so text editing remains accessible.
+    // 2. Targeted Media Context Menu Deterrence:
+    // Protects proprietary images, canvas renders, videos, and protected assets
+    // while allowing full normal browser inspection and text interactions elsewhere.
     const handleContextMenu = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      // Do not interfere with form inputs, text areas, or editable elements
-      const isInput =
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable ||
-        Boolean(target.closest('input, textarea, [contenteditable="true"]'));
+      const isProtectedAsset =
+        target.tagName === 'IMG' ||
+        target.tagName === 'CANVAS' ||
+        target.tagName === 'VIDEO' ||
+        Boolean(target.closest('[data-protected-asset="true"]'));
 
-      if (!isInput) {
-        // Prevent default context menu across the entire page
+      if (isProtectedAsset) {
         e.preventDefault();
         triggerSubtleNotice();
       }

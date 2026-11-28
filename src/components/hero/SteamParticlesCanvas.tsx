@@ -66,21 +66,8 @@ export default function SteamParticlesCanvas() {
 
     window.addEventListener('resize', handleResize);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          isVisible = entry.isIntersecting;
-        });
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(canvas);
-
     const render = () => {
-      if (!isVisible) {
-        animationFrameId = requestAnimationFrame(render);
-        return;
-      }
+      if (!isVisible) return;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -111,6 +98,21 @@ export default function SteamParticlesCanvas() {
 
       animationFrameId = requestAnimationFrame(render);
     };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const wasVisible = isVisible;
+          isVisible = entry.isIntersecting;
+          if (!wasVisible && isVisible) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(render);
+          }
+        });
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
 
     animationFrameId = requestAnimationFrame(render);
 

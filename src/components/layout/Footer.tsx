@@ -32,10 +32,10 @@ export default function Footer() {
             <span className="font-mono text-xs uppercase tracking-[0.25em] text-golden-caramel block mb-2">
               The Climax of Coffee
             </span>
-            <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-milk-foam font-normal max-w-2xl leading-[1.1]">
-              &ldquo;Crafted with Passion.{' '}
-              <span className="italic text-warm-crema font-light block">Served with Perfection.&rdquo;</span>
-            </h2>
+            <p className="font-serif text-3xl sm:text-5xl lg:text-6xl text-milk-foam font-normal max-w-2xl leading-[1.1]">
+              &ldquo;In Pursuit of the Flawless Emulsion.{' '}
+              <span className="italic text-warm-crema font-light block">Every Variable in Absolute Harmony.&rdquo;</span>
+            </p>
           </div>
 
           <button
@@ -162,8 +162,8 @@ export default function Footer() {
               Designed by <span className="text-milk-foam font-medium">Nourhene Ben Othmen</span>
             </p>
           </div>
-          <p className="text-center sm:text-right text-warm-crema/50">
-            Artisanal Roastery & Sensory Atelier
+          <p className="text-center sm:text-right text-warm-crema/75">
+            Artisanal Roastery &amp; Sensory Atelier
           </p>
         </div>
       </div>

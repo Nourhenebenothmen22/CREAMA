@@ -26,7 +26,7 @@ export default function Craftsmanship() {
       title: 'The Crema Emulsion Standard',
       description:
         'Our extractions are calibrated to produce a persistent, micro-aerated tiger-striped crema that shields delicate aromatic volatile compounds from oxidation for up to 12 minutes.',
-      stat: '9.0 Bar',
+      stat: '9.2 Bar',
       statLabel: 'Stable Pressure',
     },
   ];
@@ -49,8 +49,8 @@ export default function Craftsmanship() {
               className="relative aspect-[3/4] w-full rounded-3xl overflow-hidden border border-golden-caramel/30 shadow-2xl select-none"
             >
               <Image
-                src="/images/scenes/beans.jpg"
-                alt="Single-origin roasted coffee beans macro"
+                src="/images/scenes/extraction.jpg"
+                alt="High-precision bottomless portafilter extracting dense golden tiger crema at 9.2 bars"
                 fill
                 draggable={false}
                 sizes="(max-width: 1024px) 100vw, 40vw"

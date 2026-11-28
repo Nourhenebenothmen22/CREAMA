@@ -146,6 +146,13 @@ export default function CinematicIntro() {
 
   // Complete / Skip handler
   const handleComplete = useCallback(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('crema_intro_seen', 'true');
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
@@ -161,6 +168,17 @@ export default function CinematicIntro() {
     }
     document.body.style.overflow = '';
     setIsVisible(false);
+  }, []);
+
+  // Check if intro has already been viewed in this session (Bypass for instant LCP)
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && sessionStorage.getItem('crema_intro_seen') === 'true') {
+        setIsVisible(false);
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
   }, []);
 
   // Keyboard shortcut (ESC to skip)

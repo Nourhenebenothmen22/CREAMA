@@ -44,8 +44,8 @@ export default function CoffeeCollection() {
               <span>THE CREMA ARCHIVE</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-milk-foam font-normal tracking-tight">
-              Explore Our{' '}
-              <span className="italic text-warm-crema font-light">Coffee Collection.</span>
+              The Roastery Archive.{' '}
+              <span className="italic text-warm-crema font-light">Twelve Extractions of Liquid Mastery.</span>
             </h2>
             <p className="mt-3 text-warm-crema/80 font-light max-w-xl text-sm sm:text-base">
               Twelve bespoke interpretations of coffee craftsmanship. Select any cup to inspect origin notes, brewing parameters, and preparation stages.
@@ -67,6 +67,7 @@ export default function CoffeeCollection() {
                 key={cat.value}
                 role="tab"
                 aria-selected={isSelected}
+                aria-controls="coffee-grid-panel"
                 onClick={() => setSelectedCategory(cat.value)}
                 data-magnetic="true"
                 className={`relative flex items-center gap-2 rounded-full border px-5 py-2.5 font-mono text-xs uppercase tracking-wider transition-all duration-300 ${
@@ -89,7 +90,12 @@ export default function CoffeeCollection() {
         </div>
 
         {/* Coffee Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div
+          id="coffee-grid-panel"
+          role="tabpanel"
+          aria-label="Coffee Curations Grid"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+        >
           <AnimatePresence mode="popLayout">
             {filteredCoffees.map((coffee) => (
               <CoffeeCard

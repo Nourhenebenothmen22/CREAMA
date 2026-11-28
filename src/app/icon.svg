@@ -1,0 +1,14 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="48" height="48" rx="12" fill="#250F0C"/>
+  <circle cx="24" cy="24" r="20" stroke="#CC975E" stroke-width="1.5" stroke-opacity="0.4"/>
+  <path d="M24 10C24 10 14 22 14 28C14 33.5228 18.4772 38 24 38C29.5228 38 34 33.5228 34 28C34 22 24 10 24 10Z" fill="url(#dropGrad)"/>
+  <ellipse cx="21" cy="26" rx="2.5" ry="4" fill="#FFFFFF" fill-opacity="0.8"/>
+  <defs>
+    <linearGradient id="dropGrad" x1="24" y1="10" x2="24" y2="38" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF5E1"/>
+      <stop offset="0.3" stop-color="#DFBB87"/>
+      <stop offset="0.75" stop-color="#CC975E"/>
+      <stop offset="1" stop-color="#662C18"/>
+    </linearGradient>
+  </defs>
+</svg>
