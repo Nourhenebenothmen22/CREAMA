@@ -198,10 +198,10 @@ export default function RootLayout({
       className={`${cormorant.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        {/* Synchronous Pre-Hydration Gate: Prevents flash/blank state on Ctrl+R / F5 reload */}
+        {/* Respect prefers-reduced-motion synchronously before render */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];var isReload=(nav&&nav.type==='reload')||(window.performance&&window.performance.navigation&&window.performance.navigation.type===1);var seen=sessionStorage.getItem('crema_intro_seen')==='true';if(isReload||seen){document.documentElement.classList.add('intro-bypassed');}}catch(e){}})();`,
+            __html: `(function(){try{var prefersReduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(prefersReduced){document.documentElement.classList.add('intro-bypassed');}}catch(e){}})();`,
           }}
         />
         <script
