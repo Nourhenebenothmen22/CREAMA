@@ -103,16 +103,16 @@ export default function Craftsmanship() {
                       <h3 className="font-serif text-lg text-milk-foam mb-2 font-medium">
                         {pillar.title}
                       </h3>
-                      <p className="text-warm-crema/75 text-xs font-light leading-relaxed">
+                      <p className="text-warm-crema/85 text-xs sm:text-sm font-light leading-relaxed">
                         {pillar.description}
                       </p>
                     </div>
 
                     <div className="border-t border-roasted-coffee/40 pt-4 mt-6">
-                      <span className="font-serif text-2xl font-bold text-milk-foam block">
+                      <span className="font-serif text-2xl sm:text-3xl font-bold text-milk-foam block">
                         {pillar.stat}
                       </span>
-                      <span className="font-mono text-[9px] uppercase tracking-wider text-golden-caramel">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-golden-caramel">
                         {pillar.statLabel}
                       </span>
                     </div>

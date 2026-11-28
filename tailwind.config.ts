@@ -19,9 +19,9 @@ const config: Config = {
         'milk-foam': '#EEDDB7',
       },
       fontFamily: {
-        serif: ['var(--font-cormorant)', 'Playfair Display', 'serif'],
-        display: ['var(--font-playfair)', 'serif'],
-        sans: ['var(--font-inter)', 'Manrope', 'sans-serif'],
+        serif: ['var(--font-cormorant)', 'Georgia', 'serif'],
+        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       backgroundImage: {
         'crema-flow': 'linear-gradient(135deg, #250F0C 0%, #491C12 40%, #914B25 80%, #CC975E 100%)',

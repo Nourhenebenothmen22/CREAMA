@@ -244,7 +244,7 @@ export default function BrewLab() {
                   <span className="text-4xl text-golden-caramel/30 font-serif leading-none block -mb-4 select-none">
                     &ldquo;
                   </span>
-                  <p className="font-serif text-base sm:text-lg text-milk-foam font-light leading-relaxed italic drop-shadow-sm">
+                  <p className="font-serif text-base sm:text-lg lg:text-xl text-milk-foam font-light leading-relaxed italic drop-shadow-sm">
                     {connoisseur.quote}
                   </p>
                 </div>

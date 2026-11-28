@@ -61,7 +61,7 @@ export default function Navbar() {
         {/* Desktop Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-8 font-mono text-xs uppercase tracking-[0.2em] text-warm-crema/90"
+          className="hidden md:flex items-center gap-8 font-sans text-xs uppercase tracking-[0.22em] font-medium text-warm-crema/90"
         >
           <a
             href="#storytelling"
@@ -129,7 +129,7 @@ export default function Navbar() {
         >
           <nav
             aria-label="Mobile Navigation"
-            className="flex flex-col gap-4 font-mono text-xs uppercase tracking-[0.2em] text-warm-crema"
+            className="flex flex-col gap-4 font-sans text-xs uppercase tracking-[0.22em] font-medium text-warm-crema"
           >
             <a
               href="#storytelling"
