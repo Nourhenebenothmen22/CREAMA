@@ -184,18 +184,53 @@ export default function CinematicIntro() {
       }
     }
     document.body.style.overflow = '';
+    try {
+      document.documentElement.classList.add('intro-bypassed');
+    } catch {
+      // Ignore
+    }
     setIsVisible(false);
   }, []);
 
-  // Check if intro has already been viewed in this session (Bypass for instant LCP)
+  // Check if intro has already been viewed or is being reloaded (Bypass for instant LCP & Ctrl+R)
   useEffect(() => {
     try {
-      if (typeof window !== 'undefined' && sessionStorage.getItem('crema_intro_seen') === 'true') {
+      if (typeof window === 'undefined') return;
+      const nav =
+        performance.getEntriesByType &&
+        (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming);
+      const isReload =
+        nav?.type === 'reload' ||
+        (window.performance &&
+          (window.performance as unknown as { navigation: { type: number } }).navigation
+            ?.type === 1);
+      const seen = sessionStorage.getItem('crema_intro_seen') === 'true';
+      const preBypassed = document.documentElement.classList.contains('intro-bypassed');
+
+      if (isReload || seen || preBypassed) {
         setIsVisible(false);
+        sessionStorage.setItem('crema_intro_seen', 'true');
+        document.documentElement.classList.add('intro-bypassed');
+        document.body.style.overflow = '';
       }
     } catch {
       // Ignore storage restrictions
     }
+  }, []);
+
+  // Allow intentional re-triggering via custom event
+  useEffect(() => {
+    const handleReplay = () => {
+      try {
+        sessionStorage.removeItem('crema_intro_seen');
+      } catch {
+        // Ignore
+      }
+      document.documentElement.classList.remove('intro-bypassed');
+      setIsVisible(true);
+    };
+    window.addEventListener('crema:replay-intro', handleReplay);
+    return () => window.removeEventListener('crema:replay-intro', handleReplay);
   }, []);
 
   // Keyboard shortcut (ESC to skip)
@@ -265,6 +300,7 @@ export default function CinematicIntro() {
 
   // Particle canvas render loop
   useEffect(() => {
+    if (!isVisible) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -315,6 +351,7 @@ export default function CinematicIntro() {
 
   // Master GSAP Timeline: Flawless Senior UI/UX Calibration
   useEffect(() => {
+    if (!isVisible) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       handleComplete();
       return;
@@ -524,13 +561,14 @@ export default function CinematicIntro() {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [handleComplete, playProceduralSound, emitTrailParticles, emitImpactSplash]);
+  }, [isVisible, handleComplete, playProceduralSound, emitTrailParticles, emitImpactSplash]);
 
   if (!isVisible) return null;
 
   return (
     <div
       ref={containerRef}
+      id="cinematic-intro"
       className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-[#0C0403] text-milk-foam select-none overflow-hidden cursor-pointer"
       onClick={handleComplete}
       role="dialog"

@@ -196,9 +196,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${cormorant.variable} ${playfair.variable} ${inter.variable}`}
     >
       <head>
+        {/* Synchronous Pre-Hydration Gate: Prevents flash/blank state on Ctrl+R / F5 reload */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];var isReload=(nav&&nav.type==='reload')||(window.performance&&window.performance.navigation&&window.performance.navigation.type===1);var seen=sessionStorage.getItem('crema_intro_seen')==='true';if(isReload||seen){document.documentElement.classList.add('intro-bypassed');}}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

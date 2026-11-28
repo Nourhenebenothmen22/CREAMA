@@ -162,9 +162,21 @@ export default function Footer() {
               Designed by <span className="text-milk-foam font-medium">Nourhene Ben Othmen</span>
             </p>
           </div>
-          <p className="text-center sm:text-right text-warm-crema/75">
-            Artisanal Roastery &amp; Sensory Atelier
-          </p>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('crema:replay-intro'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="text-warm-crema/75 hover:text-golden-caramel transition-colors underline-offset-4 hover:underline"
+            >
+              Replay Intro Experience
+            </button>
+            <span className="hidden sm:inline text-roasted-coffee/80">•</span>
+            <p className="text-center sm:text-right text-warm-crema/75">
+              Artisanal Roastery &amp; Sensory Atelier
+            </p>
+          </div>
         </div>
       </div>
     </footer>

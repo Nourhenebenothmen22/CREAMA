@@ -105,6 +105,17 @@ article,
   }
 }
 
+/* Zero-Flicker Pre-Hydration & Instant Browser Refresh Rules */
+html.intro-bypassed #cinematic-intro {
+  display: none !important;
+}
+
+/* Ensure above-the-fold content is instantly visible without waiting for JS hydration */
+html.intro-bypassed #main-content {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
 /* Reduced motion overrides */
 @media (prefers-reduced-motion: reduce) {
   *,

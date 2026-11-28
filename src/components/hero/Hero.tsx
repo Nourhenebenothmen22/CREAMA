@@ -50,7 +50,7 @@ export default function Hero() {
 
       {/* Header Eyebrow & Badges */}
       <motion.div
-        initial={{ opacity: 0, y: -20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-20 flex flex-wrap items-center justify-between gap-4 border-b border-roasted-coffee/40 pb-6"
@@ -74,7 +74,7 @@ export default function Hero() {
       {/* Main Editorial Hero Content */}
       <div className="relative z-20 max-w-4xl my-auto py-12 lg:py-16">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="inline-flex items-center gap-2 rounded-full border border-golden-caramel/30 bg-chocolate/40 px-3.5 py-1 text-xs font-mono tracking-widest text-golden-caramel backdrop-blur-md mb-8"
@@ -85,7 +85,7 @@ export default function Hero() {
 
         {/* Main Headline */}
         <motion.h1
-          initial={{ opacity: 0, y: 30 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal tracking-tight text-milk-foam leading-[1.05] mb-8"
@@ -98,7 +98,7 @@ export default function Hero() {
 
         {/* Supporting Narrative */}
         <motion.p
-          initial={{ opacity: 0, y: 25 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="text-base sm:text-lg md:text-xl text-warm-crema/90 font-light leading-relaxed max-w-2xl mb-12"
@@ -108,7 +108,7 @@ export default function Hero() {
 
         {/* Action CTAs */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6"

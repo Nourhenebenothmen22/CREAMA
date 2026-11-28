@@ -1,11 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { COFFEE_COLLECTION } from '@/data/coffeeCatalog';
 import { CoffeeCategory, CoffeeItem } from '@/types/coffee';
 import CoffeeCard from './CoffeeCard';
-import CoffeeDetailModal from './CoffeeDetailModal';
 import { AnimatePresence } from 'framer-motion';
+
+const CoffeeDetailModal = dynamic(() => import('./CoffeeDetailModal'), {
+  ssr: false,
+});
 
 export default function CoffeeCollection() {
   const [selectedCategory, setSelectedCategory] = useState<CoffeeCategory>('all');
