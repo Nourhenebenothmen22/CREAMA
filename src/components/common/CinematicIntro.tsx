@@ -30,7 +30,7 @@ export default function CinematicIntro() {
   const logoTextRef = useRef<HTMLDivElement | null>(null);
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
-  const gleamRef = useRef<HTMLDivElement | null>(null);
+  const shineRef = useRef<HTMLDivElement | null>(null);
   const steamRef = useRef<HTMLDivElement | null>(null);
   const exitCurtainRef = useRef<HTMLDivElement | null>(null);
 
@@ -423,17 +423,22 @@ export default function CinematicIntro() {
       0.45
     );
 
-    // Specular diagonal light sweep across CREMA
+    // Specular light sweep across CREMA (clipped to letter shapes only)
     tl.fromTo(
-      gleamRef.current,
-      { x: '-120%', opacity: 0 },
+      shineRef.current,
+      { backgroundPositionX: '140%', opacity: 0 },
       {
-        x: '240%',
-        opacity: 0.7,
-        duration: 0.8,
+        backgroundPositionX: '-40%',
+        opacity: 1,
+        duration: 0.9,
         ease: 'power2.inOut',
       },
       0.65
+    );
+    tl.to(
+      shineRef.current,
+      { opacity: 0, duration: 0.25, ease: 'power2.out' },
+      1.45
     );
 
     // =========================================================================
@@ -703,11 +708,24 @@ export default function CinematicIntro() {
               ))}
             </div>
 
-            {/* Specular Diagonal Light Gleam across Typography */}
+            {/* Specular light sweep clipped to letter shapes (no rectangular overlay) */}
             <div
-              ref={gleamRef}
-              className="absolute inset-0 w-24 h-full bg-gradient-to-r from-transparent via-[#FFF5E1]/60 to-transparent skew-x-[-25deg] pointer-events-none opacity-0"
-            />
+              ref={shineRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center gap-3 sm:gap-5 py-2 px-6 font-serif text-5xl sm:text-7xl md:text-8xl font-normal tracking-[0.22em] text-transparent bg-clip-text opacity-0"
+              style={{
+                backgroundImage:
+                  'linear-gradient(115deg, transparent 0%, transparent 36%, rgba(255,248,230,0.0) 42%, rgba(255,248,230,0.95) 50%, rgba(255,248,230,0.0) 58%, transparent 64%, transparent 100%)',
+                backgroundSize: '240% 100%',
+                backgroundPositionX: '140%',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+              }}
+            >
+              {'CREMA'.split('').map((char, index) => (
+                <span key={index}>{char}</span>
+              ))}
+            </div>
           </div>
 
           {/* Editorial Tagline */}

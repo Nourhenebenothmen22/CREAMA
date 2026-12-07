@@ -43,6 +43,10 @@ export default function Hero() {
           <div className="absolute inset-0 bg-gradient-to-r from-espresso via-transparent to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-espresso/50" />
         </div>
+
+        {/* Left-weighted legibility overlay behind headline */}
+        <div className="absolute inset-0 bg-gradient-to-r from-espresso/95 via-espresso/70 to-espresso/10 lg:via-espresso/55 lg:to-transparent" />
+        <div className="absolute inset-y-0 left-0 w-full max-w-5xl bg-gradient-to-r from-espresso/70 to-transparent" />
       </div>
 
       {/* Atmospheric Steam and Amber Particles Canvas */}
@@ -88,10 +92,10 @@ export default function Hero() {
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal tracking-tight text-milk-foam leading-[1.08] sm:leading-[1.06] mb-8"
+          className="font-serif font-normal tracking-tight text-milk-foam leading-[1.08] sm:leading-[1.06] mb-8 text-[clamp(2rem,5.2vw,5.25rem)] max-w-[min(100%,11em)] [text-shadow:0_2px_24px_rgba(20,6,4,0.65)]"
         >
           Every Morning Deserves a Masterpiece.{' '}
-          <span className="italic text-warm-crema block mt-2 font-light text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
+          <span className="italic text-warm-crema block mt-2 font-light leading-[1.1] text-[clamp(1.5rem,4vw,4rem)] max-w-[min(100%,16em)] [text-shadow:0_2px_20px_rgba(20,6,4,0.6)]">
             Velvet on the Lips, Warmth in the Soul.
           </span>
         </motion.h1>

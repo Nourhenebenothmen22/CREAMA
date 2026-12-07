@@ -158,13 +158,13 @@ export default function CustomCursor() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[9997]"
+        className="pointer-events-none fixed inset-0 z-[9988]"
       />
 
       {/* Precision center dot */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[9999] rounded-full bg-golden-caramel mix-blend-difference"
+        className="pointer-events-none fixed top-0 left-0 z-[9990] rounded-full bg-golden-caramel/90 shadow-[0_0_8px_rgba(204,151,94,0.45)]"
         style={{
           x: cursorX,
           y: cursorY,
@@ -178,7 +178,7 @@ export default function CustomCursor() {
       {/* Trailing amber aura */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[9998] rounded-full border border-warm-crema/40 bg-golden-caramel/10 backdrop-blur-[1px] transition-[width,height,background-color] duration-300"
+        className="pointer-events-none fixed top-0 left-0 z-[9989] rounded-full border border-warm-crema/40 bg-golden-caramel/10 backdrop-blur-[1px] transition-[width,height,background-color] duration-300"
         style={{
           x: followerX,
           y: followerY,
