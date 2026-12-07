@@ -236,28 +236,6 @@ The repo includes a minimal [`netlify.toml`](netlify.toml):
   NODE_VERSION = "20"
 ```
 
-**Recommended (Git integration):**
-1. Push the repository to GitHub.
-2. In Netlify: **Add new site → Import an existing project** → select the repo.
-3. Confirm build command `npm run build` (auto-detected). Leave publish/runtime to Netlify's Next.js auto-detection.
-4. No environment variables are required.
-5. Deploy and verify `/`, `robots.txt`, `sitemap.xml`, and `manifest.webmanifest`.
-
-> Note: `metadataBase`, canonical, Open Graph, sitemap, and robots URLs are currently set to `https://crema.coffee`. Update them if the production domain differs.
-
----
-
-## 10. Future Roadmap
-
-The following are **practical next steps** that fit the current architecture (not commitments):
-- **Real newsletter integration:** connect the existing "Sensory Circle" form to a validated backend/email provider (double opt-in, server-side validation).
-- **Dedicated product pages / deep links:** route-level pages per coffee (`/coffee/[id]`) for shareable product URLs and richer SEO.
-- **CMS/data layer:** move catalog/story content to a CMS or structured content source for non-developer updates.
-- **E-commerce / ordering (if desired):** cart, checkout, and payment integration (would require backend and security review).
-- **Analytics & conversion measurement:** privacy-conscious analytics and event tracking for CTA/filter/modal engagement.
-- **Internationalization:** multi-language support (FR/EN/AR) for broader market reach.
-- **Automated quality gates:** add CI for build/type checks and visual/a11y regression tests.
-
 ---
 
 ## Author
